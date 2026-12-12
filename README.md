@@ -11,6 +11,7 @@ https://devpulse-six-phi.vercel.app/
 - Profil et dépôts publics (100 maximum)
 - Graphique des principaux langages
 - Activité récente
+- Statistiques de commits et pull requests
 
 ## Lancer en local
 

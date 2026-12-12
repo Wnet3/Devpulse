@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Stats from './Stats'
 import Activity from './Activity'
 import LanguageChart from './LanguageChart'
 
@@ -87,6 +88,7 @@ export default function App() {
               </p>
             </div>
           </section>
+          <Stats key={"stats-" + user.login} login={user.login} />
           <LanguageChart repos={repos} />
           <Activity key={user.login} login={user.login} />
           <ul className="mt-6 space-y-2">
