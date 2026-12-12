@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import LanguageChart from './LanguageChart'
 
 type User = {
   login: string
@@ -85,6 +86,7 @@ export default function App() {
               </p>
             </div>
           </section>
+          <LanguageChart repos={repos} />
           <ul className="mt-6 space-y-2">
             {repos.map((repo) => (
               <li key={repo.id} className="rounded border p-3">
