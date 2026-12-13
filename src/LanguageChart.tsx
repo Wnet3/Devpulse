@@ -1,16 +1,11 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
+import { countLanguages } from './languages'
+
 type Props = { repos: { language: string | null }[] }
 
 export default function LanguageChart({ repos }: Props) {
-  const counts: Record<string, number> = {}
-  for (const { language } of repos) {
-    if (language) counts[language] = (counts[language] ?? 0) + 1
-  }
-  const data = Object.entries(counts)
-    .map(([language, total]) => ({ language, total }))
-    .sort((a, b) => b.total - a.total)
-    .slice(0, 6)
+  const data = countLanguages(repos)
 
   if (data.length === 0) return null
 
