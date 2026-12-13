@@ -28,3 +28,4 @@ body { background: var(--bg); }
   content: ''; position: absolute; left: 5px; top: 12px; bottom: -6px;
   width: 2px; background: var(--line);
 }
+:root { --a: var(--bar); --b: #8b6fb3; }

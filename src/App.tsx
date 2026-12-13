@@ -5,10 +5,12 @@ import type { User } from './modules/profile'
 import { fetchRepos, Languages, RepoList } from './modules/repos'
 import type { Repo } from './modules/repos'
 import { Stats } from './modules/stats'
+import { Compare } from './modules/compare'
 import { setLang, useI18n } from './shared/i18n'
 
 export default function App() {
   const { lang, t } = useI18n()
+  const comparing = new URLSearchParams(location.search).has('vs')
   const [name, setName] = useState(() => new URLSearchParams(location.search).get('user') ?? '')
   const [user, setUser] = useState<User | null>(null)
   const [repos, setRepos] = useState<Repo[]>([])
@@ -34,17 +36,21 @@ export default function App() {
   }
 
   useEffect(() => {
-    search()
+    if (!comparing) search()
   }, [])
 
   return (
     <main className="mx-auto max-w-xl p-4">
       <header className="mb-4 flex items-center justify-between">
-        <h1 className="text-xl font-semibold">DevPulse</h1>
+        <h1 className="text-xl font-semibold"><a href="/">DevPulse</a></h1>
+        <a className="card mr-2 ml-auto px-3 py-1 text-xs" href={comparing ? '/' : '?vs=&user=' + encodeURIComponent(name)}>
+          {comparing ? t.compare.back : t.compare.tab}
+        </a>
         <button className="card px-3 py-1 text-xs" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')}>
           {lang === 'en' ? 'FR' : 'EN'}
         </button>
       </header>
+      {comparing ? <Compare /> : <>
       <form
         className="flex gap-2"
         onSubmit={(e) => {
@@ -79,6 +85,7 @@ export default function App() {
           <RepoList repos={repos} />
         </>
       )}
+      </>}
     </main>
   )
 }
