@@ -7,7 +7,7 @@ type Props = { events: { created_at: string }[] }
 export default function ActivityChart({ events }: Props) {
   return (
     <div className="card mt-4 p-4">
-      <h3 className="mb-3 text-sm font-semibold">Événements par jour (UTC)</h3>
+      <h3 className="mb-3 text-sm font-semibold">Événements par jour (UTC), 100 derniers au maximum</h3>
       <ResponsiveContainer width="100%" height={160}>
         <BarChart data={eventsPerDay(events)}>
           <XAxis dataKey="day" tick={tick} axisLine={false} tickLine={false} />
