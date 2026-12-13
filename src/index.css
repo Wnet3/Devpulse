@@ -29,3 +29,6 @@ body { background: var(--bg); }
   width: 2px; background: var(--line);
 }
 :root { --a: var(--bar); --b: #8b6fb3; }
+:root { --btn: #eaeef2; }
+@media (prefers-color-scheme: dark) { :root { --btn: #21262d; } }
+.btn { background: var(--btn); border: 1px solid var(--line); border-radius: 12px; }
