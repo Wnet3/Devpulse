@@ -9,6 +9,13 @@ const en = {
   events: 'Events', eventCount: 'events',
   recent: 'Recent activity', activityError: 'Activity unavailable',
   noActivity: 'No recent activity', less: 'Show less', more: 'Show more →',
+  compare: {
+    tab: 'Compare', back: 'Profile', first: 'First username', second: 'Second username',
+    go: 'Compare', swap: 'Swap', share: 'Copy link', copied: 'Link copied',
+    stars: 'Stars received', both: 'Languages in common', only: 'Only',
+    activity: 'Activity side by side', period: 'Public events, same period for both (UTC)',
+    note: 'A snapshot, not a ranking of skill. Stars: up to 100 recently updated repositories.',
+  },
   errors: {
     notFound: 'User not found', limit: 'GitHub limit reached, try again later',
     github: 'GitHub error', unknown: 'Unknown error',
@@ -32,6 +39,13 @@ const fr: typeof en = {
   events: 'Événements', eventCount: 'événements',
   recent: 'Activité récente', activityError: 'Activité indisponible',
   noActivity: 'Aucune activité récente', less: 'Réduire', more: 'Voir plus →',
+  compare: {
+    tab: 'Comparer', back: 'Profil', first: 'Premier pseudo', second: 'Second pseudo',
+    go: 'Comparer', swap: 'Inverser', share: 'Copier le lien', copied: 'Lien copié',
+    stars: 'Étoiles reçues', both: 'Langages en commun', only: 'Seulement',
+    activity: 'Activité côte à côte', period: 'Événements publics, même période pour les deux (UTC)',
+    note: 'Un instantané, pas un classement de talent. Étoiles : 100 dépôts récents au maximum.',
+  },
   errors: {
     notFound: 'Utilisateur introuvable', limit: 'Limite GitHub atteinte, réessaie plus tard',
     github: 'Erreur GitHub', unknown: 'Erreur inconnue',
