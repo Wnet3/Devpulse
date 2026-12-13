@@ -21,7 +21,7 @@ export default function LanguageChart({ repos }: Props) {
         <BarChart data={data} layout="vertical">
           <XAxis type="number" allowDecimals={false} />
           <YAxis type="category" dataKey="language" width={90} />
-          <Tooltip />
+          <Tooltip contentStyle={{ color: "#000" }} />
           <Bar dataKey="total" name="Dépôts" fill="#2563eb" />
         </BarChart>
       </ResponsiveContainer>

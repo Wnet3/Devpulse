@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import Stats from './Stats'
 import Activity from './Activity'
-import LanguageChart from './LanguageChart'
+const LanguageChart = lazy(() => import('./LanguageChart'))
 
 type User = {
   login: string
@@ -74,7 +74,7 @@ export default function App() {
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <button className="rounded bg-black px-4 text-white" disabled={loading}>
+        <button className="rounded bg-black px-4 text-white dark:bg-white dark:text-black" disabled={loading}>
           {loading ? '...' : 'Chercher'}
         </button>
       </form>
@@ -94,7 +94,7 @@ export default function App() {
             </div>
           </section>
           <Stats key={"stats-" + user.login} login={user.login} />
-          <LanguageChart repos={repos} />
+          <Suspense fallback={<p>Chargement...</p>}><LanguageChart repos={repos} /></Suspense>
           <Activity key={user.login} login={user.login} />
           <ul className="mt-6 space-y-2">
             {repos.map((repo) => (
