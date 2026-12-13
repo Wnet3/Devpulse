@@ -28,6 +28,8 @@ React, TypeScript, Vite, Tailwind CSS, Recharts, Vercel.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN.md](DESIGN.md).
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
+
 ## License
 
 MIT
