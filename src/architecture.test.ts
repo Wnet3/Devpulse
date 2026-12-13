@@ -1,0 +1,24 @@
+import { expect, test } from 'vitest'
+
+const files = import.meta.glob<string>('./**/*.{ts,tsx}', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+
+test('respecte les frontières des modules', () => {
+  const errors: string[] = []
+  for (const [file, code] of Object.entries(files)) {
+    const base = new URL(file, 'file:///src/')
+    const own = base.pathname.match(/^\/src\/modules\/([^/]+)\//)?.[1]
+    const imports = code.matchAll(/(?:from\s+|import\s*\(?\s*)['"](\.[^'"]+)['"]/g)
+    for (const [, path] of imports) {
+      const target = new URL(path, base).pathname
+      const [, name, rest = ''] = target.match(/^\/src\/modules\/([^/]+)(\/.*)?$/) ?? []
+      if (!name || name === own) continue
+      const isPublic = rest === '' || rest === '/index'
+      if (!isPublic || file.startsWith('./shared/')) errors.push(`${file} importe ${path}`)
+    }
+  }
+  expect(errors).toEqual([])
+})
