@@ -4,6 +4,7 @@ import { fetchUser, ProfileCard } from './modules/profile'
 import type { User } from './modules/profile'
 import { fetchRepos, Languages, RepoList } from './modules/repos'
 import type { Repo } from './modules/repos'
+import { Similar } from './modules/similar'
 import { Stats } from './modules/stats'
 import { Compare } from './modules/compare'
 import { setLang, useI18n } from './shared/i18n'
@@ -79,6 +80,7 @@ export default function App() {
       {user && (
         <>
           <ProfileCard user={user} />
+          <Similar login={user.login} repos={repos} />
           <Stats login={user.login} />
           <Languages repos={repos} />
           <Activity login={user.login} />

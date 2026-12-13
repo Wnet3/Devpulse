@@ -9,6 +9,8 @@ A dashboard to explore the public activity of any GitHub account.
 - Profile, repositories and top languages
 - Commit and pull request statistics
 - Activity chart and timeline
+- Side-by-side account comparison
+- Similar developer suggestions
 - Shareable links, light and dark themes
 - English and French interface
 
