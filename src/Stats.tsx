@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react'
 
 const names = ['Commits indexés', 'Pull requests', 'PR fusionnées']
-const format = new Intl.NumberFormat('fr-FR', {
-  notation: 'compact',
-  maximumFractionDigits: 1,
-})
+const format = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 })
 
 export default function Stats({ login }: { login: string }) {
   const [data, setData] = useState<{ values: number[]; at: number } | null>(null)
@@ -20,28 +17,22 @@ export default function Stats({ login }: { login: string }) {
       .catch(() => setFailed(true))
   }, [login])
 
-  if (failed)
-    return <p className="mt-6 text-red-600">Statistiques indisponibles</p>
+  if (failed) return <p className="card muted mt-4 p-4 text-sm">Statistiques indisponibles</p>
 
   return (
-    <section className="mt-6">
-      <div className="grid grid-cols-3 gap-2 text-center">
+    <section className="card rows mt-4 text-center">
+      <div className="cols grid grid-cols-3">
         {names.map((name, i) => (
-          <div key={name} className="rounded border p-2">
-            <p className="text-xl font-bold">
-              {data ? format.format(data.values[i]) : '...'}
-            </p>
-            <p className="text-xs">{name}</p>
+          <div key={name} className="p-3">
+            <p className="text-xl font-semibold">{data ? format.format(data.values[i]) : '...'}</p>
+            <p className="muted text-xs">{name}</p>
           </div>
         ))}
       </div>
       {data && (
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="muted p-2 text-xs">
           Relevé à{' '}
-          {new Date(data.at).toLocaleTimeString('fr-FR', {
-            hour: '2-digit',
-            minute: '2-digit',
-          })}
+          {new Date(data.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
         </p>
       )}
     </section>
