@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Stats from './Stats'
 import Activity from './Activity'
 import LanguageChart from './LanguageChart'
@@ -21,7 +21,7 @@ type Repo = {
 }
 
 export default function App() {
-  const [name, setName] = useState('')
+  const [name, setName] = useState(() => new URLSearchParams(location.search).get("user") ?? "")
   const [user, setUser] = useState<User | null>(null)
   const [repos, setRepos] = useState<Repo[]>([])
   const [error, setError] = useState('')
@@ -30,6 +30,7 @@ export default function App() {
   async function search() {
     const login = name.trim()
     if (!login) return
+    history.replaceState(null, "", "?user=" + encodeURIComponent(login))
     setLoading(true)
     setError('')
     setUser(null)
@@ -51,6 +52,10 @@ export default function App() {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    search()
+  }, [])
 
   return (
     <main className="mx-auto max-w-xl p-4">
