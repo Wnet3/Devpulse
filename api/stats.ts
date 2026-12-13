@@ -1,7 +1,7 @@
 export async function GET(request: Request) {
   const login = new URL(request.url).searchParams.get('user') ?? ''
   if (!/^[a-z\d-]{1,39}$/i.test(login))
-    return Response.json({ error: 'Pseudo invalide' }, { status: 400 })
+    return Response.json({ error: 'Invalid username' }, { status: 400 })
 
   const api = 'https://api.github.com/search'
   const urls = [
@@ -29,6 +29,6 @@ export async function GET(request: Request) {
     )
   } catch (error) {
     console.error(error)
-    return Response.json({ error: 'GitHub indisponible' }, { status: 502 })
+    return Response.json({ error: 'GitHub unavailable' }, { status: 502 })
   }
 }
