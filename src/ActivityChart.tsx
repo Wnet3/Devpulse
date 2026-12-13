@@ -11,7 +11,7 @@ export default function ActivityChart({ events }: Props) {
         <BarChart data={eventsPerDay(events)}>
           <XAxis dataKey="day" />
           <YAxis allowDecimals={false} width={30} />
-          <Tooltip contentStyle={{ color: '#000' }} />
+          <Tooltip trigger="click" cursor={{ fill: "rgba(96,165,250,0.12)" }} contentStyle={{ background: "rgba(15,23,42,0.92)", border: "1px solid #334155", borderRadius: 8, color: "#f1f5f9" }} itemStyle={{ color: "#93c5fd" }} />
           <Bar dataKey="total" name="Événements" fill="#2563eb" />
         </BarChart>
       </ResponsiveContainer>

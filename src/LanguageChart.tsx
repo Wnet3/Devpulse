@@ -16,7 +16,7 @@ export default function LanguageChart({ repos }: Props) {
         <BarChart data={data} layout="vertical">
           <XAxis type="number" allowDecimals={false} />
           <YAxis type="category" dataKey="language" width={90} />
-          <Tooltip contentStyle={{ color: "#000" }} />
+          <Tooltip trigger="click" cursor={{ fill: "rgba(96,165,250,0.12)" }} contentStyle={{ background: "rgba(15,23,42,0.92)", border: "1px solid #334155", borderRadius: 8, color: "#f1f5f9" }} itemStyle={{ color: "#93c5fd" }} />
           <Bar dataKey="total" name="Dépôts" fill="#2563eb" />
         </BarChart>
       </ResponsiveContainer>

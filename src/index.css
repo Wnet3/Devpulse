@@ -1,2 +1,4 @@
 @import "tailwindcss";
 :root { color-scheme: light dark; }
+* { -webkit-tap-highlight-color: transparent; }
+.recharts-wrapper :focus:not(:focus-visible) { outline: none; }
