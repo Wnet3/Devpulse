@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { eventsPerDay } from './activity'
+import { eventsPerDay } from './eventsPerDay'
 
 test('compte par jour et remplit les jours vides', () => {
   const events = ['03', '01', '01'].map((d) => ({

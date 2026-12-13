@@ -1,6 +1,6 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { eventsPerDay } from './activity'
-import { tick, tooltip } from './chart'
+import { eventsPerDay } from './eventsPerDay'
+import { tick, tooltip } from '../../shared/chart'
 
 type Props = { events: { created_at: string }[] }
 

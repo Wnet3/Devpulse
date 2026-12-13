@@ -1,5 +1,5 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { tick, tooltip } from './chart'
+import { tick, tooltip } from '../../shared/chart'
 import { countLanguages } from './languages'
 
 type Props = { repos: { language: string | null }[] }
