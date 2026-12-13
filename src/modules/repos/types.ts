@@ -5,4 +5,6 @@ export type Repo = {
   description: string | null
   language: string | null
   stargazers_count: number
+  topics?: string[]
+  fork?: boolean
 }

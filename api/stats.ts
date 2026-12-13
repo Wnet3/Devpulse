@@ -1,3 +1,7 @@
+const auth: Record<string, string> = process.env.GITHUB_TOKEN
+  ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
+  : {}
+
 export async function GET(request: Request) {
   const login = new URL(request.url).searchParams.get('user') ?? ''
   if (!/^[a-z\d-]{1,39}$/i.test(login))
@@ -14,7 +18,7 @@ export async function GET(request: Request) {
       urls.map(async (url) => {
         const res = await fetch(url, {
           headers: {
-            Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+            ...auth,
             'User-Agent': 'devpulse',
           },
         })

@@ -79,7 +79,11 @@ export default function Compare() {
   function swap() {
     setFirst(second)
     setSecond(first)
-    if (pair) setPair([pair[1], pair[0]])
+    if (pair) {
+      setPair([pair[1], pair[0]])
+      setCopied(false)
+      history.replaceState(null, '', `?user=${pair[1].user.login}&vs=${pair[0].user.login}`)
+    }
   }
 
   async function share() {

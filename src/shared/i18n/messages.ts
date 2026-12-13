@@ -16,6 +16,12 @@ const en = {
     activity: 'Activity side by side', period: 'Public events, same period for both (UTC)',
     note: 'A snapshot, not a ranking of skill. Stars: up to 100 recently updated repositories.',
   },
+  similar: {
+    find: 'Find similar developers', hide: 'Hide', show: 'Show', title: 'Similar developers', projects: 'Matching projects',
+    none: 'No similar developer found', error: 'Suggestions unavailable, try again in a minute',
+    noData: 'Not enough public data for suggestions', compare: 'Compare',
+    weak: 'No project theme found: based on languages only.',
+  },
   errors: {
     notFound: 'User not found', limit: 'GitHub limit reached, try again later',
     github: 'GitHub error', unknown: 'Unknown error',
@@ -45,6 +51,12 @@ const fr: typeof en = {
     stars: 'Étoiles reçues', both: 'Langages en commun', only: 'Seulement',
     activity: 'Activité côte à côte', period: 'Événements publics, même période pour les deux (UTC)',
     note: 'Un instantané, pas un classement de talent. Étoiles : 100 dépôts récents au maximum.',
+  },
+  similar: {
+    find: 'Trouver des développeurs similaires', hide: 'Réduire', show: 'Afficher', title: 'Développeurs similaires', projects: 'Projets similaires',
+    none: 'Aucun développeur similaire trouvé', error: 'Suggestions indisponibles, réessaie dans une minute',
+    noData: 'Pas assez de données publiques pour des suggestions', compare: 'Comparer',
+    weak: 'Aucun thème de projet trouvé : basé sur les langages seulement.',
   },
   errors: {
     notFound: 'Utilisateur introuvable', limit: 'Limite GitHub atteinte, réessaie plus tard',
