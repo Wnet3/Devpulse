@@ -1,33 +1,33 @@
 # DevPulse
 
-Tableau de bord pour explorer l'activité publique d'un compte GitHub.
+A dashboard to explore the public activity of any GitHub account.
 
-## Démo
+**Live demo:** https://devpulse-six-phi.vercel.app/
 
-https://devpulse-six-phi.vercel.app/
+## Features
 
-## Fonctionnalités
+- Profile, repositories and top languages
+- Commit and pull request statistics
+- Activity chart and timeline
+- Shareable links, light and dark themes
+- English and French interface
 
-- Profil et dépôts publics (100 maximum)
-- Graphique des principaux langages
-- Activité récente
-- Statistiques de commits et pull requests
-
-## Lancer en local
+## Run locally
 
 ~~~bash
 npm install
 npm run dev
+npm test
 ~~~
 
-## Technologies
+Statistics need the Vercel function and a `GITHUB_TOKEN`, so they are unavailable with `npm run dev`.
 
-React, TypeScript, Vite, Tailwind CSS, Recharts et l'API GitHub.
+## Stack
 
-## Limite
+React, TypeScript, Vite, Tailwind CSS, Recharts, Vercel.
 
-Sans authentification, GitHub autorise 60 requêtes par heure et par adresse IP.
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [DESIGN.md](DESIGN.md).
 
-## Licence
+## License
 
 MIT

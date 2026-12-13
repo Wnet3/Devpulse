@@ -1,4 +1,4 @@
-export function eventsPerDay(events: { created_at: string }[]) {
+export function eventsPerDay(events: { created_at: string }[], locale: string) {
   const counts: Record<string, number> = {}
   for (const { created_at } of events) {
     const day = created_at.slice(0, 10)
@@ -10,7 +10,7 @@ export function eventsPerDay(events: { created_at: string }[]) {
   const end = Date.parse(days[days.length - 1])
   for (let t = Date.parse(days[0]); t <= end; t += 86_400_000) {
     const day = new Date(t).toISOString().slice(0, 10)
-    const label = `${day.slice(8)}/${day.slice(5, 7)}`
+    const label = new Date(t).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' })
     result.push({ day: label, total: counts[day] ?? 0 })
   }
   return result

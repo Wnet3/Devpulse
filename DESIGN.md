@@ -1,8 +1,8 @@
-# Design de DevPulse (inspiré de GitHub)
+# Design (inspired by GitHub)
 
-- Tout contenu va dans une carte : classe `card` (bord 1px, rayon 12px)
-- Listes : lignes fines avec `rows`, historique avec `timeline`
-- Texte secondaire : `muted`. Liens : `link`
-- Barres : --bar, puis --bar-active au toucher, sans encadré
-- Bouton principal : vert #238636
-- Couleurs définies dans src/index.css (clair et sombre)
+- Content goes in a `card` (1px border, 12px radius)
+- Lists use `rows`, history uses `timeline`
+- Secondary text: `muted`. Links: `link`
+- Bars: `--bar`, `--bar-active` on touch, no outline
+- Primary button: green `#238636`
+- Colors live in `src/index.css` (light and dark)

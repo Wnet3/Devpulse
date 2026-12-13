@@ -1,21 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { useI18n } from '../../shared/i18n'
 
 const ActivityChart = lazy(() => import('./ActivityChart'))
 
 type GitHubEvent = { id: string; type: string; repo: { name: string }; created_at: string }
 type Item = { key: string; type: string; repo: string; date: string; count: number }
-
-const labels: Record<string, string> = {
-  PushEvent: 'Push sur',
-  PullRequestEvent: 'Pull request sur',
-  IssuesEvent: 'Issue sur',
-  IssueCommentEvent: 'Commentaire sur',
-  CreateEvent: 'Création sur',
-  DeleteEvent: 'Suppression sur',
-  WatchEvent: 'Étoile ajoutée à',
-  ForkEvent: 'Fork de',
-  ReleaseEvent: 'Version publiée sur',
-}
 
 function group(events: GitHubEvent[]) {
   const items = new Map<string, Item>()
@@ -28,13 +17,14 @@ function group(events: GitHubEvent[]) {
   return [...items.values()]
 }
 
-function ago(date: string) {
+function ago(date: string, locale: string) {
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
   const days = Math.round((start(new Date(date)) - start(new Date())) / 86_400_000)
-  return new Intl.RelativeTimeFormat('fr', { numeric: 'auto' }).format(days, 'day')
+  return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(days, 'day')
 }
 
 export default function Activity({ login }: { login: string }) {
+  const { t, locale } = useI18n()
   const [events, setEvents] = useState<GitHubEvent[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [all, setAll] = useState(false)
@@ -54,24 +44,24 @@ export default function Activity({ login }: { login: string }) {
   return (
     <>
       {!!events?.length && (
-        <Suspense fallback={<p className="muted mt-4">Chargement...</p>}>
+        <Suspense fallback={<p className="muted mt-4">{t.loading}</p>}>
           <ActivityChart events={events} />
         </Suspense>
       )}
       <section className="card mt-4 p-4">
-        <h3 className="mb-4 text-sm font-semibold">Activité récente</h3>
-        {failed && <p className="muted text-sm">Activité indisponible</p>}
-        {!failed && !events && <p className="muted text-sm">Chargement...</p>}
-        {events?.length === 0 && <p className="muted text-sm">Aucune activité récente</p>}
+        <h3 className="mb-4 text-sm font-semibold">{t.recent}</h3>
+        {failed && <p className="muted text-sm">{t.activityError}</p>}
+        {!failed && !events && <p className="muted text-sm">{t.loading}</p>}
+        {events?.length === 0 && <p className="muted text-sm">{t.noActivity}</p>}
         <ul className="timeline">
           {items.slice(0, all ? items.length : 5).map((item) => (
             <li key={item.key}>
               <p className="muted text-xs">
-                {ago(item.date)}
-                {item.count > 1 && ` · ${item.count} événements`}
+                {ago(item.date, locale)}
+                {item.count > 1 && ` · ${item.count} ${t.eventCount}`}
               </p>
               <p className="text-sm">
-                {labels[item.type] ?? item.type}{' '}
+                {t.actions[item.type] ?? item.type}{' '}
                 <a className="link break-all" href={`https://github.com/${item.repo}`}>
                   {item.repo}
                 </a>
@@ -81,7 +71,7 @@ export default function Activity({ login }: { login: string }) {
         </ul>
         {items.length > 5 && (
           <button className="muted pl-7 text-sm" onClick={() => setAll(!all)}>
-            {all ? 'Réduire' : 'Voir plus →'}
+            {all ? t.less : t.more}
           </button>
         )}
       </section>

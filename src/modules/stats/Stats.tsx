@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-
-const names = ['Commits indexés', 'Pull requests', 'PR fusionnées']
-const format = new Intl.NumberFormat('fr-FR', { notation: 'compact', maximumFractionDigits: 1 })
+import { useI18n } from '../../shared/i18n'
 
 export default function Stats({ login }: { login: string }) {
+  const { t, locale } = useI18n()
   const [data, setData] = useState<{ values: number[]; at: number } | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -17,12 +16,14 @@ export default function Stats({ login }: { login: string }) {
       .catch(() => setFailed(true))
   }, [login])
 
-  if (failed) return <p className="card muted mt-4 p-4 text-sm">Statistiques indisponibles</p>
+  if (failed) return <p className="card muted mt-4 p-4 text-sm">{t.statsError}</p>
+
+  const format = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 })
 
   return (
     <section className="card rows mt-4 text-center">
       <div className="cols grid grid-cols-3">
-        {names.map((name, i) => (
+        {[t.commits, t.prs, t.merged].map((name, i) => (
           <div key={name} className="p-3">
             <p className="text-xl font-semibold">{data ? format.format(data.values[i]) : '...'}</p>
             <p className="muted text-xs">{name}</p>
@@ -31,8 +32,8 @@ export default function Stats({ login }: { login: string }) {
       </div>
       {data && (
         <p className="muted p-2 text-xs">
-          Relevé à{' '}
-          {new Date(data.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+          {t.updatedAt}{' '}
+          {new Date(data.at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
         </p>
       )}
     </section>

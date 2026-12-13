@@ -1,9 +1,11 @@
+import { useI18n } from '../../shared/i18n'
 import type { Repo } from './types'
 
 export default function RepoList({ repos }: { repos: Repo[] }) {
+  const { t } = useI18n()
   return (
     <section className="card rows mt-4">
-      <h3 className="p-4 text-sm font-semibold">Dépôts</h3>
+      <h3 className="p-4 text-sm font-semibold">{t.reposTitle}</h3>
       <ul className="rows">
         {repos.map((repo) => (
           <li key={repo.id} className="p-4">
@@ -12,7 +14,7 @@ export default function RepoList({ repos }: { repos: Repo[] }) {
             </a>
             {repo.description && <p className="muted mt-1 text-xs">{repo.description}</p>}
             <p className="muted mt-2 text-xs">
-              {repo.language ?? 'Autre'} · ★ {repo.stargazers_count}
+              {repo.language ?? t.other} · ★ {repo.stargazers_count}
             </p>
           </li>
         ))}
