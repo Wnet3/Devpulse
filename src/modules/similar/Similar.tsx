@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useI18n } from '../../shared/i18n'
 import type { Repo } from '../repos'
-import { interests, rank } from './rank'
-import type { Match } from './rank'
+import { interests, rank } from './similarity'
+import type { Match } from './similarity'
 
 export default function Similar({ login, repos }: { login: string; repos: Repo[] }) {
   const { t } = useI18n()
@@ -12,19 +12,18 @@ export default function Similar({ login, repos }: { login: string; repos: Repo[]
   const [open, setOpen] = useState(true)
   const [all, setAll] = useState(false)
   const mine = interests(repos)
-  const themes = mine.topics.length + mine.words.length
 
   async function find() {
     setLoading(true)
     setFailed(false)
-    const params = new URLSearchParams()
+    const params = new URLSearchParams({ user: login })
     mine.languages.forEach((v) => params.append('lang', v))
     mine.topics.forEach((v) => params.append('topic', v))
     mine.words.forEach((v) => params.append('word', v))
     try {
       const res = await fetch(`/api/similar?${params}`)
       if (!res.ok) throw new Error()
-      setMatches(rank(await res.json(), login, mine))
+      setMatches(rank(repos, await res.json(), Date.now()))
     } catch {
       setFailed(true)
     } finally {
@@ -32,7 +31,7 @@ export default function Similar({ login, repos }: { login: string; repos: Repo[]
     }
   }
 
-  if (mine.languages.length + themes === 0)
+  if (mine.languages.length + mine.topics.length + mine.words.length === 0)
     return <p className="card muted mt-4 p-4 text-sm">{t.similar.noData}</p>
 
   if (!matches)
@@ -57,18 +56,23 @@ export default function Similar({ login, repos }: { login: string; repos: Repo[]
       </div>
       {open && (
         <>
-          {themes === 0 && <p className="muted p-4 text-xs">{t.similar.weak}</p>}
-          {matches.length === 0 && <p className="muted p-4 text-xs">{t.similar.none}</p>}
+          <p className="muted p-4 text-xs">{matches.length ? t.similar.note : t.similar.none}</p>
           <ul className="rows">
             {matches.slice(0, all ? 10 : 5).map((m) => (
-              <li key={m.login} className="flex items-center gap-3 p-4">
-                <img className="h-10 w-10 rounded-full" src={m.avatar} alt="" />
-                <div className="min-w-0 flex-1">
-                  <a className="link text-sm font-semibold break-all" href={`?user=${m.login}`}>{m.login}</a>
-                  <p className="muted text-xs">{[...m.topics, ...m.words, ...m.languages].join(' · ')}</p>
-                  <p className="muted text-xs">{t.similar.projects}: {m.projects}</p>
+              <li key={m.login} className="p-4">
+                <div className="flex items-center gap-3">
+                  <img className="h-10 w-10 rounded-full" src={m.avatar} alt="" />
+                  <div className="min-w-0 flex-1">
+                    <a className="link text-sm font-semibold break-all" href={`?user=${m.login}`}>{m.login}</a>
+                    <p className="text-xs font-semibold">{m.score}/100</p>
+                  </div>
+                  <a className="btn px-3 py-1 text-xs" href={`?user=${login}&vs=${m.login}`}>{t.similar.compare}</a>
                 </div>
-                <a className="btn px-3 py-1 text-xs" href={`?user=${login}&vs=${m.login}`}>{t.similar.compare}</a>
+                {m.pairs.length > 0 && <p className="muted mt-3 text-xs">{t.similar.projects}</p>}
+                {m.pairs.map((p) => (
+                  <p key={p.mine + p.theirs} className="text-xs break-all">{p.mine} <span className="muted">⇄</span> {p.theirs}</p>
+                ))}
+                <p className="muted mt-2 text-xs">{m.shared.join(' · ')}</p>
               </li>
             ))}
           </ul>

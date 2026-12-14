@@ -1,18 +1,30 @@
 type Item = {
   name: string
-  full_name: string
   description: string | null
   language: string | null
   topics?: string[]
+  pushed_at: string | null
+  stargazers_count: number
+  fork: boolean
   owner: { login: string; avatar_url: string; type: string }
+}
+
+async function github<T>(path: string): Promise<T> {
+  const headers: Record<string, string> = { 'User-Agent': 'devpulse' }
+  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
+  const res = await fetch(`https://api.github.com${path}`, { headers })
+  if (!res.ok) throw new Error(`GitHub ${res.status}`)
+  return (await res.json()) as T
 }
 
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams
+  const user = params.get('user') ?? ''
   const languages = params.getAll('lang').slice(0, 2)
   const topics = params.getAll('topic').slice(0, 2)
   const words = params.getAll('word').slice(0, 2 - topics.length)
   const valid =
+    /^[a-z\d-]{1,39}$/i.test(user) &&
     languages.every((l) => /^[A-Za-z0-9+#. -]{1,30}$/.test(l)) &&
     topics.every((t) => /^[a-z0-9-]{1,50}$/.test(t)) &&
     words.every((w) => /^\p{L}{3,30}$/u.test(w))
@@ -29,31 +41,53 @@ export async function GET(request: Request) {
   else if (languages.length)
     queries.push(`${languages.map((l) => `language:"${l}"`).join(' ')} ${recent}`)
 
-  const headers: Record<string, string> = { 'User-Agent': 'devpulse' }
-  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
-
   try {
-    const results = await Promise.all(
-      queries.map(async (q) => {
-        const res = await fetch(
-          `https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&per_page=50`,
-          { headers },
-        )
-        if (!res.ok) throw new Error(`GitHub ${res.status}`)
-        return ((await res.json()) as { items: Item[] }).items
+    // 1. Candidates: owners of the repositories found
+    const found = await Promise.all(
+      queries.map((q) =>
+        github<{ items: Item[] }>(`/search/repositories?q=${encodeURIComponent(q)}&per_page=50`),
+      ),
+    )
+    const owners = new Map<string, { login: string; avatar: string; hits: number }>()
+    for (const { owner } of found.flatMap((r) => r.items)) {
+      if (owner.type !== 'User' || owner.login.toLowerCase() === user.toLowerCase()) continue
+      const item = owners.get(owner.login) ?? { login: owner.login, avatar: owner.avatar_url, hits: 0 }
+      item.hits++
+      owners.set(owner.login, item)
+    }
+    const best = [...owners.values()].sort((a, b) => b.hits - a.hits).slice(0, 15)
+
+    // 2. Their repositories: 10 at most, without forks
+    const loaded = await Promise.all(
+      best.map(async ({ login, avatar }) => {
+        try {
+          const repos = await github<Item[]>(`/users/${login}/repos?per_page=100&sort=pushed`)
+          return {
+            login,
+            avatar,
+            repos: repos
+              .filter((r) => !r.fork)
+              .sort((a, b) => b.stargazers_count - a.stargazers_count)
+              .slice(0, 10)
+              .map((r) => ({
+                name: r.name,
+                description: r.description,
+                language: r.language,
+                topics: r.topics ?? [],
+                pushed_at: r.pushed_at,
+                stargazers_count: r.stargazers_count,
+              })),
+          }
+        } catch {
+          return null
+        }
       }),
     )
-    const repos = results.flat().map((r) => ({
-      repo: r.full_name,
-      owner: r.owner.login,
-      avatar: r.owner.avatar_url,
-      type: r.owner.type,
-      language: r.language,
-      topics: r.topics ?? [],
-      text: `${r.name} ${r.description ?? ''}`,
-    }))
-    return Response.json(repos, {
-      headers: { 'Cache-Control': 'public, max-age=0, s-maxage=3600' },
+    const candidates = loaded.filter((c) => c !== null)
+    if (best.length > 0 && candidates.length === 0) throw new Error('No candidate could be loaded')
+    const complete = candidates.length === best.length
+    return Response.json(candidates, {
+      headers: { 'Cache-Control': complete ? 'public, max-age=0, s-maxage=3600' : 'no-store' },
     })
   } catch (error) {
     console.error(error)
