@@ -70,7 +70,7 @@ export default function Similar({ login, repos }: { login: string; repos: Repo[]
                 </div>
                 {m.pairs.length > 0 && <p className="muted mt-3 text-xs">{t.similar.projects}</p>}
                 {m.pairs.map((p) => (
-                  <p key={p.mine + p.theirs} className="text-xs break-all">{p.mine} ↔ {p.theirs}</p>
+                  <p key={p.mine + p.theirs} className="text-xs break-all">{p.mine} <span className="muted">⇄</span> {p.theirs}</p>
                 ))}
                 <p className="muted mt-2 text-xs">{m.shared.join(' · ')}</p>
               </li>
