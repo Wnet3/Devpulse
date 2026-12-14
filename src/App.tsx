@@ -7,7 +7,7 @@ import './layout/layout.css'
 
 export default function App() {
   const { path, id } = useLocation()
-  const { route, param } = resolve(path)
+  const { route, params } = resolve(path)
   const sidebar = useSidebar()
 
   return (
@@ -16,7 +16,7 @@ export default function App() {
       <div className="frame">
         <Sidebar path={path} collapsed={sidebar.collapsed} />
         <main className="page">
-          <route.Page key={id} param={param} />
+          <route.Page key={route.keepFor?.(params) ?? id} params={params} />
         </main>
       </div>
     </>

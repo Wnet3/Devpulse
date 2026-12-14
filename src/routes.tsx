@@ -8,7 +8,9 @@ import type { Messages } from './shared/i18n'
 
 type Route = {
   match: RegExp
-  Page: ComponentType<{ param: string }>
+  Page: ComponentType<{ params: string[] }>
+  // Pages with the same key stay mounted from one address to the next
+  keepFor?: (params: string[]) => string
   // Present when the page appears in the menu
   menu?: { path: string; label: (t: Messages) => string; Icon: ComponentType }
 }
@@ -17,15 +19,16 @@ type Route = {
 export const routes: Route[] = [
   { match: /^\/$/, Page: Home, menu: { path: paths.home, label: (t) => t.nav.home, Icon: HomeIcon } },
   { match: /^\/compare\/?$/, Page: Compare, menu: { path: paths.compare, label: (t) => t.compare.tab, Icon: CompareIcon } },
-  { match: /^\/u\/([^/]+)\/?$/, Page: Profile },
+  // Changing tab must not reload the profile
+  { match: /^\/u\/([^/]+)(?:\/([^/]+))?\/?$/, Page: Profile, keepFor: ([login]) => `profile:${login}` },
 ]
 
 export function resolve(path: string) {
   for (const route of routes) {
     const found = path.match(route.match)
-    if (found) return { route, param: decode(found[1] ?? '') }
+    if (found) return { route, params: found.slice(1).map((value) => decode(value ?? '')) }
   }
-  return { route: routes[0], param: '' }
+  return { route: routes[0], params: [] }
 }
 
 function decode(value: string) {

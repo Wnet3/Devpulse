@@ -15,11 +15,12 @@ api/           backend: Vercel serverless functions
 - Outside a module, import only its `index.ts`
 - Modules never import from `pages/`, `layout/` or `routes.tsx`
 - `shared/` never depends on modules
+- File names differ by more than letter case (Windows, macOS)
 - These rules are checked by `src/architecture.test.ts`
 
 ## Adding a feature
 
-- Small: a module, shown inside a page such as Profile
+- Small: a module, added as one profile tab in `src/pages/profileTabs.tsx`
 - Big: a module with its own page, added as one entry in `src/routes.tsx`
 
 ## Security

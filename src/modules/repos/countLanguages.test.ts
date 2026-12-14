@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { countLanguages } from './languages'
+import { countLanguages } from './countLanguages'
 
 test('compte, trie et ignore les langages vides', () => {
   const repos = ['C', 'Rust', null, 'Rust'].map((language) => ({ language }))
