@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../../shared/i18n'
+import { paths } from '../../shared/router'
 import type { Repo } from '../repos'
 import { interests, rank } from './similarity'
 import type { Match } from './similarity'
@@ -63,10 +64,10 @@ export default function Similar({ login, repos }: { login: string; repos: Repo[]
                 <div className="flex items-center gap-3">
                   <img className="h-10 w-10 rounded-full" src={m.avatar} alt="" />
                   <div className="min-w-0 flex-1">
-                    <a className="link text-sm font-semibold break-all" href={`?user=${m.login}`}>{m.login}</a>
+                    <a className="link text-sm font-semibold break-all" href={paths.profile(m.login)}>{m.login}</a>
                     <p className="text-xs font-semibold">{m.score}/100</p>
                   </div>
-                  <a className="btn px-3 py-1 text-xs" href={`?user=${login}&vs=${m.login}`}>{t.similar.compare}</a>
+                  <a className="btn px-3 py-1 text-xs" href={paths.comparison(login, m.login)}>{t.similar.compare}</a>
                 </div>
                 {m.pairs.length > 0 && <p className="muted mt-3 text-xs">{t.similar.projects}</p>}
                 {m.pairs.map((p) => (

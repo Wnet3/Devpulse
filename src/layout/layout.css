@@ -1,0 +1,55 @@
+/* Page frame: top bar, sidebar or drawer, and page widths */
+.topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+}
+.square {
+  display: grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px;
+  border: 1px solid var(--line); border-radius: 8px;
+  color: var(--muted); font-size: 12px; font-weight: 600;
+}
+.brand { font-weight: 600; }
+.lang { margin-left: auto; }
+.frame { display: flex; min-height: calc(100vh - 61px); }
+.page { flex: 1; min-width: 0; max-width: 640px; margin: 0 auto; padding: 16px; container-type: inline-size; }
+.sidebar { display: none; }
+.wide-only { display: none; }
+
+.drawer {
+  margin: 0; padding: 0; border: 0; background: transparent; color: inherit;
+  width: 100%; max-width: 100%; height: 100%; max-height: 100%;
+}
+.drawer::backdrop { background: rgb(1 4 9 / 0.55); }
+.drawer-panel {
+  display: flex; flex-direction: column; gap: 2px;
+  width: min(300px, 85vw); height: 100%; overflow-y: auto; padding: 12px;
+  background: var(--bg); border-right: 1px solid var(--line); border-radius: 0 12px 12px 0;
+}
+.drawer-top { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 30px 12px; }
+.icon-button { display: grid; place-items: center; width: 32px; height: 32px; color: var(--muted); }
+.nav-link {
+  position: relative; display: flex; align-items: center; gap: 12px;
+  padding: 9px 12px; border-radius: 8px; font-size: 14px;
+}
+.nav-link svg { flex: none; color: var(--muted); }
+.nav-link[aria-current] { background: var(--btn); font-weight: 600; }
+.nav-link[aria-current]::before {
+  content: ''; position: absolute; left: -8px; top: 6px; bottom: 6px;
+  width: 4px; border-radius: 4px; background: var(--link);
+}
+
+/* Computer: the menu stays on the left and can shrink to its icons */
+@media (min-width: 900px) {
+  .phone-only { display: none; }
+  .wide-only { display: grid; }
+  .sidebar {
+    display: flex; flex-direction: column; flex: none; gap: 2px;
+    width: 260px; padding: 16px 12px; border-right: 1px solid var(--line);
+  }
+  .sidebar.collapsed { width: 60px; }
+  .sidebar.collapsed .nav-link { justify-content: center; padding: 9px 0; }
+  .sidebar.collapsed .nav-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .page:has(.profile) { max-width: 1040px; }
+}
