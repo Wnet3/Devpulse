@@ -18,3 +18,8 @@ test('current addresses are left untouched', () => {
 test('logins are encoded in paths', () => {
   expect(paths.profile('a b')).toBe('/u/a%20b')
 })
+
+test('profile tabs have their own address', () => {
+  expect(paths.profile('Wnet3', 'activity')).toBe('/u/Wnet3/activity')
+  expect(paths.profile('Wnet3', '')).toBe('/u/Wnet3')
+})

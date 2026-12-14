@@ -24,3 +24,9 @@ test('respecte les frontières des modules', () => {
   }
   expect(errors).toEqual([])
 })
+
+// Windows and macOS ignore letter case: './languages' and './Languages' would collide
+test('file names differ by more than letter case', () => {
+  const names = Object.keys(files).map((file) => file.replace(/\.tsx?$/, '').toLowerCase())
+  expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
+})

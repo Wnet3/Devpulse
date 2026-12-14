@@ -31,3 +31,16 @@
 @container (min-width: 760px) {
   .profile { display: grid; grid-template-columns: 296px minmax(0, 1fr); gap: 24px; align-items: start; }
 }
+
+/* Profile tabs: underlined, scrollable on a narrow screen */
+.tabs {
+  display: flex; gap: 4px; margin-top: 16px; overflow-x: auto;
+  box-shadow: inset 0 -1px var(--line); scrollbar-width: none;
+}
+.tab {
+  display: flex; flex: none; align-items: center; gap: 6px; padding: 10px 10px 8px;
+  border-bottom: 2px solid transparent; font-size: 14px;
+}
+.tab[aria-current] { border-bottom-color: var(--link); font-weight: 600; }
+.counter { padding: 0 7px; border-radius: 999px; background: var(--btn); font-size: 12px; font-weight: 500; line-height: 18px; }
+@media (min-width: 900px) { .tabs { margin-top: 0; } }
