@@ -15,6 +15,8 @@ test('respecte les frontières des modules', () => {
     for (const [, path] of imports) {
       const target = new URL(path, base).pathname
       const [, name, rest = ''] = target.match(/^\/src\/modules\/([^/]+)(\/.*)?$/) ?? []
+      if (own && /^\/src\/(layout|pages|routes|App)\b/.test(target))
+        errors.push(`${file} importe ${path}`)
       if (!name || name === own) continue
       const isPublic = rest === '' || rest === '/index'
       if (!isPublic || file.startsWith('./shared/')) errors.push(`${file} importe ${path}`)

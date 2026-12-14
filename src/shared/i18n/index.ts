@@ -1,17 +1,13 @@
 import { useSyncExternalStore } from 'react'
+import { readStored, writeStored } from '../storage'
 import { messages } from './messages'
 
 export type Lang = keyof typeof messages
+export type Messages = (typeof messages)['en']
 
 const listeners = new Set<() => void>()
 
-function read(): Lang {
-  try {
-    return localStorage.getItem('lang') === 'fr' ? 'fr' : 'en'
-  } catch {
-    return 'en'
-  }
-}
+const read = (): Lang => (readStored('lang') === 'fr' ? 'fr' : 'en')
 
 let lang = read()
 document.documentElement.lang = lang
@@ -19,11 +15,7 @@ document.documentElement.lang = lang
 export function setLang(next: Lang) {
   lang = next
   document.documentElement.lang = next
-  try {
-    localStorage.setItem('lang', next)
-  } catch {
-    // storage unavailable: the choice lasts for this visit
-  }
+  writeStored('lang', next)
   listeners.forEach((notify) => notify())
 }
 

@@ -100,6 +100,7 @@ export default function Compare() {
 
   return (
     <>
+      <h1 className="mb-4 text-2xl font-semibold">{t.home.compareTitle}</h1>
       <form
         className="grid gap-2"
         onSubmit={(e) => {

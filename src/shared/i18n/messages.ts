@@ -1,4 +1,10 @@
 const en = {
+  nav: { home: 'Home', menu: 'Menu', close: 'Close', sidebar: 'Toggle sidebar' },
+  home: {
+    title: 'Search developers', compareTitle: 'Compare developers',
+    compareText: 'Put two GitHub profiles side by side: followers, stars, languages and activity.',
+  },
+  news: { badge: 'New', dismiss: 'Dismiss' },
   username: 'GitHub username', search: 'Search',
   repositories: 'repositories', followers: 'followers',
   reposTitle: 'Repositories', other: 'Other', loading: 'Loading...',
@@ -10,7 +16,7 @@ const en = {
   recent: 'Recent activity', activityError: 'Activity unavailable',
   noActivity: 'No recent activity', less: 'Show less', more: 'Show more →',
   compare: {
-    tab: 'Compare', back: 'Profile', first: 'First username', second: 'Second username',
+    tab: 'Compare', first: 'First username', second: 'Second username',
     go: 'Compare', swap: 'Swap', share: 'Copy link', copied: 'Link copied',
     stars: 'Stars received', both: 'Languages in common', only: 'Only',
     activity: 'Activity side by side', period: 'Public events, same period for both (UTC)',
@@ -35,6 +41,12 @@ const en = {
 }
 
 const fr: typeof en = {
+  nav: { home: 'Accueil', menu: 'Menu', close: 'Fermer', sidebar: 'Réduire ou agrandir le menu' },
+  home: {
+    title: 'Chercher un développeur', compareTitle: 'Comparer des développeurs',
+    compareText: 'Mets deux profils GitHub côte à côte : abonnés, étoiles, langages et activité.',
+  },
+  news: { badge: 'Nouveau', dismiss: 'Masquer' },
   username: 'Pseudo GitHub', search: 'Chercher',
   repositories: 'dépôts', followers: 'abonnés',
   reposTitle: 'Dépôts', other: 'Autre', loading: 'Chargement...',
@@ -46,7 +58,7 @@ const fr: typeof en = {
   recent: 'Activité récente', activityError: 'Activité indisponible',
   noActivity: 'Aucune activité récente', less: 'Réduire', more: 'Voir plus →',
   compare: {
-    tab: 'Comparer', back: 'Profil', first: 'Premier pseudo', second: 'Second pseudo',
+    tab: 'Comparer', first: 'Premier pseudo', second: 'Second pseudo',
     go: 'Comparer', swap: 'Inverser', share: 'Copier le lien', copied: 'Lien copié',
     stars: 'Étoiles reçues', both: 'Langages en commun', only: 'Seulement',
     activity: 'Activité côte à côte', period: 'Événements publics, même période pour les deux (UTC)',
