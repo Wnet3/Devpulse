@@ -1,8 +1,9 @@
 import { useI18n } from '../../shared/i18n'
+import { text } from './text'
 import type { User } from './types'
 
 export default function ProfileCard({ user }: { user: User }) {
-  const { t } = useI18n()
+  const { t } = useI18n(text)
   return (
     <section className="card mt-4 flex items-center gap-4 p-4">
       <img className="h-16 w-16 rounded-full" src={user.avatar_url} alt="" />

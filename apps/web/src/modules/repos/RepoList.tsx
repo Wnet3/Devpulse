@@ -1,8 +1,9 @@
 import { useI18n } from '../../shared/i18n'
+import { text } from './text'
 import type { Repo } from './types'
 
 export default function RepoList({ repos }: { repos: Repo[] }) {
-  const { t } = useI18n()
+  const { t } = useI18n(text)
   return (
     <section className="card rows mt-4">
       <h3 className="p-4 text-sm font-semibold">{t.reposTitle}</h3>

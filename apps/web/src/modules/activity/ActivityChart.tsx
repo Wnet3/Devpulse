@@ -1,12 +1,13 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { tick, tooltip } from '../../shared/chart'
+import { tick, tooltip } from '../../shared/design'
 import { useI18n } from '../../shared/i18n'
 import { eventsPerDay } from './eventsPerDay'
+import { text } from './text'
 
 type Props = { events: { created_at: string }[] }
 
 export default function ActivityChart({ events }: Props) {
-  const { t, locale } = useI18n()
+  const { t, locale } = useI18n(text)
   return (
     <div className="card mt-4 p-4">
       <h3 className="mb-3 text-sm font-semibold">{t.perDay}</h3>

@@ -1,9 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useI18n } from '../../shared/i18n'
+import { fetchEvents } from './api'
+import type { GitHubEvent } from './api'
+import { text } from './text'
+import './activity.css'
 
 const ActivityChart = lazy(() => import('./ActivityChart'))
 
-type GitHubEvent = { id: string; type: string; repo: { name: string }; created_at: string }
 type Item = { key: string; type: string; repo: string; date: string; count: number }
 
 function group(events: GitHubEvent[]) {
@@ -24,17 +27,13 @@ function ago(date: string, locale: string) {
 }
 
 export default function Activity({ login }: { login: string }) {
-  const { t, locale } = useI18n()
+  const { t, common, locale } = useI18n(text)
   const [events, setEvents] = useState<GitHubEvent[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [all, setAll] = useState(false)
 
   useEffect(() => {
-    fetch(`https://api.github.com/users/${login}/events/public?per_page=100`)
-      .then((res) => {
-        if (!res.ok) throw new Error()
-        return res.json()
-      })
+    fetchEvents(login)
       .then(setEvents)
       .catch(() => setFailed(true))
   }, [login])
@@ -44,14 +43,14 @@ export default function Activity({ login }: { login: string }) {
   return (
     <>
       {!!events?.length && (
-        <Suspense fallback={<p className="muted mt-4">{t.loading}</p>}>
+        <Suspense fallback={<p className="muted mt-4">{common.loading}</p>}>
           <ActivityChart events={events} />
         </Suspense>
       )}
       <section className="card mt-4 p-4">
         <h3 className="mb-4 text-sm font-semibold">{t.recent}</h3>
         {failed && <p className="muted text-sm">{t.activityError}</p>}
-        {!failed && !events && <p className="muted text-sm">{t.loading}</p>}
+        {!failed && !events && <p className="muted text-sm">{common.loading}</p>}
         {events?.length === 0 && <p className="muted text-sm">{t.noActivity}</p>}
         <ul className="timeline">
           {items.slice(0, all ? items.length : 5).map((item) => (
@@ -71,7 +70,7 @@ export default function Activity({ login }: { login: string }) {
         </ul>
         {items.length > 5 && (
           <button className="muted pl-7 text-sm" onClick={() => setAll(!all)}>
-            {all ? t.less : t.more}
+            {all ? common.less : common.more}
           </button>
         )}
       </section>

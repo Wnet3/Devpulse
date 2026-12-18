@@ -5,9 +5,9 @@ import type { Repo } from './types'
 const LanguageChart = lazy(() => import('./LanguageChart'))
 
 export default function Languages({ repos }: { repos: Repo[] }) {
-  const { t } = useI18n()
+  const { common } = useI18n()
   return (
-    <Suspense fallback={<p className="muted mt-4">{t.loading}</p>}>
+    <Suspense fallback={<p className="muted mt-4">{common.loading}</p>}>
       <LanguageChart repos={repos} />
     </Suspense>
   )

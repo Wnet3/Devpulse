@@ -9,8 +9,8 @@
 .search:focus-within { border-color: var(--link); }
 .search input { flex: 1; min-width: 0; padding: 6px 10px; background: transparent; font-size: 16px; outline: none; }
 .search button {
-  padding: 6px 16px; border-radius: 8px; background: #238636;
-  color: #fff; font-size: 14px; font-weight: 500;
+  padding: 6px 16px; border-radius: 8px; background: var(--primary);
+  color: var(--primary-text); font-size: 14px; font-weight: 500;
 }
 
 .announce { position: relative; margin-top: 16px; padding: 16px 48px 16px 16px; }
@@ -19,10 +19,9 @@
 .announce-title a::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
 .announce p { margin-top: 6px; font-size: 14px; line-height: 1.5; }
 .badge {
-  padding: 0 8px; border: 1px solid #238636; border-radius: 999px;
-  color: #1a7f37; font-size: 12px; font-weight: 500; line-height: 20px;
+  padding: 0 8px; border: 1px solid var(--primary); border-radius: 999px;
+  color: var(--success); font-size: 12px; font-weight: 500; line-height: 20px;
 }
-@media (prefers-color-scheme: dark) { .badge { color: #3fb950; } }
 .announce-close { position: absolute; top: 8px; right: 8px; z-index: 1; }
 
 /* Profile: one column on a phone, identity beside the content on a computer */

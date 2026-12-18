@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../shared/i18n'
+import { fetchStats } from './api'
+import type { StatsData } from './api'
+import { text } from './text'
 
 export default function Stats({ login }: { login: string }) {
-  const { t, locale } = useI18n()
-  const [data, setData] = useState<{ values: number[]; at: number } | null>(null)
+  const { t, locale } = useI18n(text)
+  const [data, setData] = useState<StatsData | null>(null)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    fetch(`/api/stats?user=${login}`)
-      .then((res) => {
-        if (!res.ok) throw new Error()
-        return res.json()
-      })
+    fetchStats(login)
       .then(setData)
       .catch(() => setFailed(true))
   }, [login])

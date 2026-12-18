@@ -1,11 +1,12 @@
 import { useI18n } from '../shared/i18n'
+import { text } from './text'
 import { paths } from '../shared/router'
 import Announcement from './Announcement'
 import SearchForm from './SearchForm'
 import './pages.css'
 
 export default function Home() {
-  const { t } = useI18n()
+  const { t } = useI18n(text)
 
   return (
     <div className="home">

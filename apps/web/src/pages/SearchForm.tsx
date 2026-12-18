@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useI18n } from '../shared/i18n'
+import { text } from './text'
 import { navigate, paths } from '../shared/router'
 
 export default function SearchForm({ initial = '' }: { initial?: string }) {
-  const { t } = useI18n()
+  const { t } = useI18n(text)
   const [name, setName] = useState(initial)
 
   return (

@@ -1,0 +1,9 @@
+/* Components shared by every module */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.rows > * + * { border-top: 1px solid var(--line); }
+.cols > * + * { border-left: 1px solid var(--line); }
+.muted { color: var(--muted); }
+.link { color: var(--link); }
+.btn { background: var(--btn); border: 1px solid var(--line); border-radius: 12px; }
+.primary { background: var(--primary); color: var(--primary-text); }
+.recharts-wrapper :focus:not(:focus-visible) { outline: none; }

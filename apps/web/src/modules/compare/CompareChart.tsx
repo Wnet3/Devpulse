@@ -1,12 +1,13 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { tick, tooltip } from '../../shared/chart'
+import { tick, tooltip } from '../../shared/design'
 import { useI18n } from '../../shared/i18n'
 import { commonPeriod } from './metrics'
+import { text } from './text'
 
 type Side = { name: string; events: { created_at: string }[] }
 
 export default function CompareChart({ a, b }: { a: Side; b: Side }) {
-  const { t, locale } = useI18n()
+  const { t, locale } = useI18n(text)
   const data = commonPeriod(a.events, b.events, Date.now()).map((d) => ({
     day: new Date(d.time).toLocaleDateString(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }),
     a: d.a,
@@ -15,8 +16,8 @@ export default function CompareChart({ a, b }: { a: Side; b: Side }) {
 
   return (
     <div className="card mt-4 p-4">
-      <h3 className="text-sm font-semibold">{t.compare.activity}</h3>
-      <p className="muted mb-3 text-xs">{t.compare.period}</p>
+      <h3 className="text-sm font-semibold">{t.activity}</h3>
+      <p className="muted mb-3 text-xs">{t.period}</p>
       <ResponsiveContainer width="100%" height={180}>
         <BarChart data={data}>
           <XAxis dataKey="day" tick={tick} axisLine={false} tickLine={false} />

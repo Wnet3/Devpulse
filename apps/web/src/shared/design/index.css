@@ -1,0 +1,4 @@
+/* The whole design system: tokens, then base components. Nothing else defines colors. */
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css";

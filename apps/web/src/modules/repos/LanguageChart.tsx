@@ -1,12 +1,13 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { tick, tooltip } from '../../shared/chart'
+import { tick, tooltip } from '../../shared/design'
 import { useI18n } from '../../shared/i18n'
 import { countLanguages } from './countLanguages'
+import { text } from './text'
 
 type Props = { repos: { language: string | null }[] }
 
 export default function LanguageChart({ repos }: Props) {
-  const { t } = useI18n()
+  const { t } = useI18n(text)
   const data = countLanguages(repos)
   if (data.length === 0) return null
 
