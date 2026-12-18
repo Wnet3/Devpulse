@@ -36,7 +36,7 @@ On Termux (Android), use `npx vite build`; CI checks the types.
 
 - Architecture: see [ARCHITECTURE.md](ARCHITECTURE.md). Import modules only through `index.ts`.
 - Design: see [DESIGN.md](DESIGN.md).
-- Text: provide English and French in `src/shared/i18n/messages.ts`.
+- Text: provide English and French in `apps/web/src/shared/i18n/messages.ts`.
 - Tests: add them for new logic.
 - Secrets: never commit tokens or keys.
 

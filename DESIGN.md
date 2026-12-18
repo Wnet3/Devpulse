@@ -5,4 +5,4 @@
 - Secondary text: `muted`. Links: `link`
 - Bars: `--bar`, `--bar-active` on touch, no outline
 - Primary button: green `#238636`
-- Colors live in `src/index.css` (light and dark)
+- Colors live in `apps/web/src/index.css` (light and dark)
