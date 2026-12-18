@@ -1,25 +1,26 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { github } from '../../shared/github'
 import { useI18n } from '../../shared/i18n'
+import { fetchEvents } from '../activity'
+import type { GitHubEvent } from '../activity'
 import { fetchUser } from '../profile'
 import type { User } from '../profile'
 import { fetchRepos } from '../repos'
 import type { Repo } from '../repos'
+import { fetchStats } from '../stats'
 import { sharedLanguages } from './metrics'
+import { text } from './text'
 
 const CompareChart = lazy(() => import('./CompareChart'))
 
-type Account = { user: User; repos: Repo[]; events: { created_at: string }[]; prs: number[] | null }
+type Account = { user: User; repos: Repo[]; events: GitHubEvent[]; prs: number[] | null }
 
 async function load(login: string): Promise<Account> {
-  const id = encodeURIComponent(login)
   const [user, repos, events, prs] = await Promise.all([
     fetchUser(login),
     fetchRepos(login),
-    github<{ created_at: string }[]>(`/users/${id}/events/public?per_page=100`),
-    fetch(`/api/stats?user=${id}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => (data ? (data.values.slice(1) as number[]) : null))
+    fetchEvents(login),
+    fetchStats(login)
+      .then((data) => data.values.slice(1))
       .catch(() => null),
   ])
   return { user, repos, events, prs }
@@ -47,7 +48,7 @@ function Duel({ label, a, b }: { label: string; a: number | null; b: number | nu
 }
 
 export default function Compare() {
-  const { t } = useI18n()
+  const { t, common } = useI18n(text)
   const params = new URLSearchParams(location.search)
   const [first, setFirst] = useState(params.get('user') ?? '')
   const [second, setSecond] = useState(params.get('vs') ?? '')
@@ -100,7 +101,7 @@ export default function Compare() {
 
   return (
     <>
-      <h1 className="mb-4 text-2xl font-semibold">{t.home.compareTitle}</h1>
+      <h1 className="mb-4 text-2xl font-semibold">{t.title}</h1>
       <form
         className="grid gap-2"
         onSubmit={(e) => {
@@ -108,19 +109,19 @@ export default function Compare() {
           run()
         }}
       >
-        <input className={input} placeholder={t.compare.first} autoCapitalize="none" value={first} onChange={(e) => setFirst(e.target.value)} />
-        <input className={input} placeholder={t.compare.second} autoCapitalize="none" value={second} onChange={(e) => setSecond(e.target.value)} />
+        <input className={input} placeholder={t.first} autoCapitalize="none" value={first} onChange={(e) => setFirst(e.target.value)} />
+        <input className={input} placeholder={t.second} autoCapitalize="none" value={second} onChange={(e) => setSecond(e.target.value)} />
         <div className="flex gap-2">
-          <button type="button" className="card px-4 text-sm" onClick={swap}>⇅ {t.compare.swap}</button>
-          <button className="flex-1 rounded-xl bg-[#238636] py-2 text-sm font-medium text-white" disabled={loading}>
-            {loading ? '...' : t.compare.go}
+          <button type="button" className="card px-4 text-sm" onClick={swap}>⇅ {t.swap}</button>
+          <button className="primary flex-1 rounded-xl py-2 text-sm font-medium" disabled={loading}>
+            {loading ? '...' : t.go}
           </button>
         </div>
       </form>
 
       {error && (
         <p className="mt-4 text-sm text-red-500">
-          {t.errors[error as keyof typeof t.errors] ?? t.errors.unknown}
+          {common.errors[error as keyof typeof common.errors] ?? common.errors.unknown}
         </p>
       )}
 
@@ -128,9 +129,9 @@ export default function Compare() {
         const [a, b] = pair
         const languages = sharedLanguages(a.repos, b.repos)
         const groups = [
-          [t.compare.both, languages.both],
-          [`${t.compare.only} ${a.user.login}`, languages.onlyA],
-          [`${t.compare.only} ${b.user.login}`, languages.onlyB],
+          [t.both, languages.both],
+          [`${t.only} ${a.user.login}`, languages.onlyA],
+          [`${t.only} ${b.user.login}`, languages.onlyB],
         ] as const
         return (
           <>
@@ -148,7 +149,7 @@ export default function Compare() {
             <section className="card rows mt-4">
               <Duel label={t.followers} a={a.user.followers} b={b.user.followers} />
               <Duel label={t.reposTitle} a={a.user.public_repos} b={b.user.public_repos} />
-              <Duel label={t.compare.stars} a={stars(a.repos)} b={stars(b.repos)} />
+              <Duel label={t.stars} a={stars(a.repos)} b={stars(b.repos)} />
               <Duel label={t.prs} a={a.prs?.[0] ?? null} b={b.prs?.[0] ?? null} />
               <Duel label={t.merged} a={a.prs?.[1] ?? null} b={b.prs?.[1] ?? null} />
             </section>
@@ -167,13 +168,13 @@ export default function Compare() {
               ))}
             </section>
 
-            <Suspense fallback={<p className="muted mt-4">{t.loading}</p>}>
+            <Suspense fallback={<p className="muted mt-4">{common.loading}</p>}>
               <CompareChart a={{ name: a.user.login, events: a.events }} b={{ name: b.user.login, events: b.events }} />
             </Suspense>
 
-            <p className="muted mt-3 text-xs">{t.compare.note}</p>
+            <p className="muted mt-3 text-xs">{t.note}</p>
             <button className="card mt-3 w-full py-2 text-sm" onClick={share}>
-              {copied ? t.compare.copied : t.compare.share}
+              {copied ? t.copied : t.share}
             </button>
           </>
         )

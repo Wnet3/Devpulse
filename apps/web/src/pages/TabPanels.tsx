@@ -8,7 +8,7 @@ import { tabs } from './profileTabs'
 type Props = { slug: string; user: User; repos: Repo[] }
 
 export default function TabPanels({ slug, user, repos }: Props) {
-  const { t, locale } = useI18n()
+  const { lang, locale } = useI18n()
   const current = tabs.find((tab) => tab.slug === slug) ?? tabs[0]
   const [visited, setVisited] = useState([current.slug])
   if (!visited.includes(current.slug)) setVisited([...visited, current.slug])
@@ -23,7 +23,7 @@ export default function TabPanels({ slug, user, repos }: Props) {
             href={paths.profile(user.login, tab.slug)}
             aria-current={tab === current ? 'page' : undefined}
           >
-            {tab.label(t)}
+            {tab.label[lang]}
             {tab.count && <span className="counter">{tab.count({ user, repos }).toLocaleString(locale)}</span>}
           </a>
         ))}

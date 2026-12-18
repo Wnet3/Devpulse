@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from 'react'
 import { readStored, writeStored } from '../storage'
-import { messages } from './messages'
+import { common } from './common'
+import type { Lang, Text } from './text'
 
-export type Lang = keyof typeof messages
-export type Messages = (typeof messages)['en']
+export { defineText } from './text'
+export type { Label, Lang, Text } from './text'
 
 const listeners = new Set<() => void>()
 
@@ -26,7 +27,15 @@ function subscribe(notify: () => void) {
   }
 }
 
-export function useI18n() {
+type Common = (typeof common)['en']
+
+// useI18n(text) gives the texts of a module (t) and the shared ones (common)
+export function useI18n<T = Common>(text?: Text<T>) {
   const current = useSyncExternalStore(subscribe, () => lang)
-  return { lang: current, t: messages[current], locale: current === 'fr' ? 'fr-FR' : 'en-US' }
+  return {
+    lang: current,
+    locale: current === 'fr' ? 'fr-FR' : 'en-US',
+    common: common[current],
+    t: (text ?? (common as unknown as Text<T>))[current],
+  }
 }

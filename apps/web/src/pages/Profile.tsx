@@ -10,7 +10,7 @@ import './pages.css'
 
 export default function Profile({ params }: { params: string[] }) {
   const [login, tab] = params
-  const { t } = useI18n()
+  const { common } = useI18n()
   const [data, setData] = useState<{ user: User; repos: Repo[] } | null>(null)
   const [error, setError] = useState('')
 
@@ -29,10 +29,10 @@ export default function Profile({ params }: { params: string[] }) {
       <SearchForm initial={login} />
       {error && (
         <p className="mt-4 text-sm text-red-500">
-          {t.errors[error as keyof typeof t.errors] ?? t.errors.unknown}
+          {common.errors[error as keyof typeof common.errors] ?? common.errors.unknown}
         </p>
       )}
-      {!data && !error && <p className="muted mt-4 text-sm">{t.loading}</p>}
+      {!data && !error && <p className="muted mt-4 text-sm">{common.loading}</p>}
       {data && (
         <div className="profile">
           <aside>

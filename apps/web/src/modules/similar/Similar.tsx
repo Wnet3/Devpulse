@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { useI18n } from '../../shared/i18n'
 import { paths } from '../../shared/router'
 import type { Repo } from '../repos'
+import { fetchCandidates } from './api'
 import { interests, rank } from './similarity'
 import type { Match } from './similarity'
+import { text } from './text'
 
 export default function Similar({ login, repos }: { login: string; repos: Repo[] }) {
-  const { t } = useI18n()
+  const { t, common } = useI18n(text)
   const [matches, setMatches] = useState<Match[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -17,14 +19,8 @@ export default function Similar({ login, repos }: { login: string; repos: Repo[]
   async function find() {
     setLoading(true)
     setFailed(false)
-    const params = new URLSearchParams({ user: login })
-    mine.languages.forEach((v) => params.append('lang', v))
-    mine.topics.forEach((v) => params.append('topic', v))
-    mine.words.forEach((v) => params.append('word', v))
     try {
-      const res = await fetch(`/api/similar?${params}`)
-      if (!res.ok) throw new Error()
-      setMatches(rank(repos, await res.json(), Date.now()))
+      setMatches(rank(repos, await fetchCandidates(login, mine), Date.now()))
     } catch {
       setFailed(true)
     } finally {
@@ -33,15 +29,15 @@ export default function Similar({ login, repos }: { login: string; repos: Repo[]
   }
 
   if (mine.languages.length + mine.topics.length + mine.words.length === 0)
-    return <p className="card muted mt-4 p-4 text-sm">{t.similar.noData}</p>
+    return <p className="card muted mt-4 p-4 text-sm">{t.noData}</p>
 
   if (!matches)
     return (
       <>
         <button className="btn mt-4 w-full py-2 text-sm font-medium" onClick={find} disabled={loading}>
-          {loading ? t.loading : t.similar.find}
+          {loading ? common.loading : t.find}
         </button>
-        {failed && <p className="muted mt-2 text-xs">{t.similar.error}</p>}
+        {failed && <p className="muted mt-2 text-xs">{t.error}</p>}
       </>
     )
 
@@ -49,15 +45,15 @@ export default function Similar({ login, repos }: { login: string; repos: Repo[]
     <section className="card rows mt-4">
       <div className="flex items-center justify-between gap-2 p-4">
         <h3 className="text-sm font-semibold">
-          {t.similar.title} ({matches.length})
+          {t.title} ({matches.length})
         </h3>
         <button className="btn px-3 py-1 text-xs" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? t.similar.hide : t.similar.show}
+          {open ? t.hide : t.show}
         </button>
       </div>
       {open && (
         <>
-          <p className="muted p-4 text-xs">{matches.length ? t.similar.note : t.similar.none}</p>
+          <p className="muted p-4 text-xs">{matches.length ? t.note : t.none}</p>
           <ul className="rows">
             {matches.slice(0, all ? 10 : 5).map((m) => (
               <li key={m.login} className="p-4">
@@ -67,9 +63,9 @@ export default function Similar({ login, repos }: { login: string; repos: Repo[]
                     <a className="link text-sm font-semibold break-all" href={paths.profile(m.login)}>{m.login}</a>
                     <p className="text-xs font-semibold">{m.score}/100</p>
                   </div>
-                  <a className="btn px-3 py-1 text-xs" href={paths.comparison(login, m.login)}>{t.similar.compare}</a>
+                  <a className="btn px-3 py-1 text-xs" href={paths.comparison(login, m.login)}>{t.compare}</a>
                 </div>
-                {m.pairs.length > 0 && <p className="muted mt-3 text-xs">{t.similar.projects}</p>}
+                {m.pairs.length > 0 && <p className="muted mt-3 text-xs">{t.projects}</p>}
                 {m.pairs.map((p) => (
                   <p key={p.mine + p.theirs} className="text-xs break-all">{p.mine} <span className="muted">⇄</span> {p.theirs}</p>
                 ))}
@@ -79,7 +75,7 @@ export default function Similar({ login, repos }: { login: string; repos: Repo[]
           </ul>
           {matches.length > 5 && (
             <button className="muted w-full p-3 text-sm" onClick={() => setAll(!all)}>
-              {all ? t.less : t.more}
+              {all ? common.less : common.more}
             </button>
           )}
         </>

@@ -4,7 +4,7 @@ import { paths } from './shared/router'
 import { CompareIcon, HomeIcon } from './layout/icons'
 import Home from './pages/Home'
 import Profile from './pages/Profile'
-import type { Messages } from './shared/i18n'
+import type { Label } from './shared/i18n'
 
 type Route = {
   match: RegExp
@@ -12,13 +12,13 @@ type Route = {
   // Pages with the same key stay mounted from one address to the next
   keepFor?: (params: string[]) => string
   // Present when the page appears in the menu
-  menu?: { path: string; label: (t: Messages) => string; Icon: ComponentType }
+  menu?: { path: string; label: Label; Icon: ComponentType }
 }
 
 // The single list of pages. A new big module is one entry here.
 export const routes: Route[] = [
-  { match: /^\/$/, Page: Home, menu: { path: paths.home, label: (t) => t.nav.home, Icon: HomeIcon } },
-  { match: /^\/compare\/?$/, Page: Compare, menu: { path: paths.compare, label: (t) => t.compare.tab, Icon: CompareIcon } },
+  { match: /^\/$/, Page: Home, menu: { path: paths.home, label: { en: 'Home', fr: 'Accueil' }, Icon: HomeIcon } },
+  { match: /^\/compare\/?$/, Page: Compare, menu: { path: paths.compare, label: { en: 'Compare', fr: 'Comparer' }, Icon: CompareIcon } },
   // Changing tab must not reload the profile
   { match: /^\/u\/([^/]+)(?:\/([^/]+))?\/?$/, Page: Profile, keepFor: ([login]) => `profile:${login}` },
 ]
