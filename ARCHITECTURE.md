@@ -2,6 +2,7 @@
 
 ```
 apps/
+  api/            the backend (NestJS), modules in src/modules/
   web/            the website (React, Vite), deployed on Vercel
     api/          serverless functions (until the backend app replaces them)
     src/
@@ -37,7 +38,9 @@ is transitional and moves to `apps/api`.
 `rows`, `btn`, `primary`, ...) and the chart helpers. A module may add a small
 stylesheet for its own layout (for example `activity.css`), but never a color.
 
-Planned: `apps/api` (NestJS backend) and `services/engine` (Python search and
+`apps/api` is the NestJS backend (see its README); it mirrors the website's module structure.
+
+Planned: `services/engine` (Python search and
 matching). Each app has its own `package.json` or `pyproject.toml`; the root
 `package.json` runs them all (`npm run dev`, `npm test`, `npm run build`).
 
