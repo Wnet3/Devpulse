@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { setLang, useI18n } from '../shared/i18n'
 import { text } from './text'
+import { AuthButton } from '../modules/auth'
 import { paths } from '../shared/router'
 import Menu from './Menu'
 import { MenuIcon } from './icons'
@@ -24,6 +25,7 @@ export default function Header({ path, collapsed, onToggleSidebar }: Props) {
       <button className="square lang" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')}>
         {lang === 'en' ? 'FR' : 'EN'}
       </button>
+      <AuthButton />
       <Menu path={path} open={open} onClose={() => setOpen(false)} />
     </header>
   )

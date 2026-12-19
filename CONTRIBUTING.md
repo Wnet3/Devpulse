@@ -22,7 +22,9 @@ npm run build
 ~~~
 
 Statistics need the Vercel function and a token, so they are unavailable locally.
-On Termux (Android), use `npx vite build`; CI checks the types.
+Sign-in is optional locally: copy `apps/web/.env.example` to `apps/web/.env` and fill in the two public Supabase values.
+On Termux (Android), use `npx vite build apps/web`; CI checks the types.
+The backend (`apps/api`) has its own setup: see `apps/api/README.md`.
 
 ## Workflow
 

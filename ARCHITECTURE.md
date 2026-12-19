@@ -9,7 +9,7 @@ apps/
       routes.tsx  the single list of pages and menu entries
       layout/     top bar, sidebar (computer) and drawer (phone)
       pages/      Home and Profile: assemble modules into a screen
-      modules/    profile, repos, activity, stats, compare, similar
+      modules/    profile, repos, activity, stats, compare, similar, auth
       shared/     design (tokens, base styles), i18n, router, GitHub client
 ```
 
