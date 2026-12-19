@@ -1,4 +1,5 @@
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from 'jose'
+import type { KeyLike } from 'jose'
 import { expect, test } from 'vitest'
 import { createVerifier } from './verifier'
 
@@ -8,7 +9,7 @@ const claims = { role: 'authenticated', user_metadata: { user_name: 'alice' } }
 async function setup() {
   const { publicKey, privateKey } = await generateKeyPair('ES256')
   const keys = createLocalJWKSet({ keys: [{ ...(await exportJWK(publicKey)), kid: 'k1', alg: 'ES256', use: 'sig' }] })
-  const sign = (over: { iss?: string; aud?: string; exp?: string; sub?: string | null; claims?: object; key?: CryptoKey } = {}) => {
+  const sign = (over: { iss?: string; aud?: string; exp?: string; sub?: string | null; claims?: object; key?: KeyLike } = {}) => {
     let jwt = new SignJWT({ ...claims, ...over.claims })
       .setProtectedHeader({ alg: 'ES256', kid: 'k1' })
       .setIssuer(over.iss ?? `${url}/auth/v1`)
