@@ -7,6 +7,7 @@ src/
   main.ts          starts the server
   app.module.ts    the only list of modules
   config/          reads and checks the environment
+  auth/            checks the sign-in token (guard, current user)
   database/        the only door to PostgreSQL (service, pool, migration runner)
   modules/
     health/
@@ -31,6 +32,13 @@ src/
 - `DATABASE_SSL`: `verify` (default) checks the server. If the connection fails with a certificate error, use `no-verify` for development, or give the Supabase CA file in `DATABASE_CA_FILE`. Do not add `?sslmode=` to the URL
 - Tables are created by numbered SQL files in `migrations/` (`0002_something.sql`), applied once and in order by `npm run migrate`. Never edit a migration that was applied: add a new one
 - `GET /health` says the server is alive; `GET /health/ready` also checks the database (503 when it is down)
+
+## Sign-in
+
+- The website signs users in with Supabase (GitHub). It sends the access token to the API as `Authorization: Bearer <token>`
+- `AuthGuard` (`src/auth`) checks the token with the project's public keys (`SUPABASE_URL`): nothing secret is stored. Only asymmetric signatures are accepted
+- Protect a route with `@UseGuards(AuthGuard)` and read the user with `@CurrentUser()`. A route without the guard is public
+- `GET /me` returns `{ id, login }` for the signed-in user, and 401 otherwise
 
 ## Commands
 

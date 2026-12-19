@@ -1,6 +1,6 @@
 export type SslMode = 'verify' | 'no-verify' | 'off'
 export type DatabaseConfig = { url: string; ssl: SslMode; caFile?: string }
-export type Config = { port: number; database: DatabaseConfig }
+export type Config = { port: number; supabaseUrl: string; database: DatabaseConfig }
 
 const sslModes: SslMode[] = ['verify', 'no-verify', 'off']
 
@@ -13,8 +13,11 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   const url = env.DATABASE_URL ?? ''
   if (!/^postgres(ql)?:\/\//.test(url)) throw new Error('Missing or invalid DATABASE_URL (expected postgresql://...)')
 
+  const supabaseUrl = (env.SUPABASE_URL ?? '').replace(/\/+$/, '')
+  if (!/^https?:\/\/[^/\s]+$/.test(supabaseUrl)) throw new Error('Missing or invalid SUPABASE_URL (expected https://<project>.supabase.co)')
+
   const ssl = (env.DATABASE_SSL || 'verify') as SslMode
   if (!sslModes.includes(ssl)) throw new Error(`Invalid DATABASE_SSL (use ${sslModes.join(', ')})`)
 
-  return { port, database: { url, ssl, caFile: env.DATABASE_CA_FILE || undefined } }
+  return { port, supabaseUrl, database: { url, ssl, caFile: env.DATABASE_CA_FILE || undefined } }
 }
