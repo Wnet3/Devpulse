@@ -33,3 +33,11 @@ test('file names differ by more than letter case', () => {
   const names = Object.keys(files).map((file) => file.replace(/\.ts$/, '').toLowerCase())
   expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([])
 })
+
+// Only src/database talks to PostgreSQL: modules go through DatabaseService
+test('only src/database imports the pg driver', () => {
+  const offenders = Object.entries(files)
+    .filter(([file, code]) => /from\s+['"]pg['"]/.test(code) && !file.startsWith('./database/'))
+    .map(([file]) => file)
+  expect(offenders).toEqual([])
+})
