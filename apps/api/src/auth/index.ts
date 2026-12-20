@@ -1,3 +1,5 @@
 export { AuthModule } from './auth.module'
 export { AuthGuard, CurrentUser } from './auth.guard'
+export { GithubIdentityService } from './identity.service'
+export type { GithubIdentity } from './identity'
 export type { AuthUser } from './verifier'

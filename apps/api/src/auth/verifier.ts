@@ -1,7 +1,9 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose'
 import type { JWTVerifyGetKey } from 'jose'
 
-export type AuthUser = { id: string; login: string | null }
+// The token proves who the user is (id) and nothing else: its user_metadata can be edited by the user,
+// so the GitHub identity is read from the database instead (see identity.service.ts)
+export type AuthUser = { id: string }
 export type TokenVerifier = (token: string) => Promise<AuthUser>
 
 // Checks a Supabase access token with the public keys of the project (nothing secret is stored here).
@@ -17,8 +19,6 @@ export function createVerifier(supabaseUrl: string, keys?: JWTVerifyGetKey): Tok
       algorithms: ['ES256', 'RS256'],
     })
     if (typeof payload.sub !== 'string' || payload.role !== 'authenticated') throw new Error('Not a user token')
-    const meta = (payload.user_metadata ?? {}) as Record<string, unknown>
-    const login = [meta.user_name, meta.preferred_username].find((v) => typeof v === 'string' && v !== '')
-    return { id: payload.sub, login: typeof login === 'string' ? login : null }
+    return { id: payload.sub }
   }
 }

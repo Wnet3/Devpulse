@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule } from './config/config.module'
+import { DiscoverModule } from './modules/discover'
 import { HealthModule } from './modules/health'
 import { MeModule } from './modules/me'
 
 // The only place that lists the modules of the API
-@Module({ imports: [ConfigModule, HealthModule, MeModule] })
+@Module({ imports: [ConfigModule, DiscoverModule, HealthModule, MeModule] })
 export class AppModule {}
