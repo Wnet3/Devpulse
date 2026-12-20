@@ -10,13 +10,13 @@ const context = (authorization?: string) => {
 }
 const guard = new AuthGuard(async (token) => {
   if (token !== 'good') throw new Error('bad token')
-  return { id: 'user-1', login: 'alice' }
+  return { id: 'user-1' }
 })
 
 test('lets a valid token through and attaches the user', async () => {
   const { request, context: ctx } = context('Bearer good')
   expect(await guard.canActivate(ctx)).toEqual(true)
-  expect(request.user).toEqual({ id: 'user-1', login: 'alice' })
+  expect(request.user).toEqual({ id: 'user-1' })
 })
 
 test('refuses a missing header, another scheme, and an empty token', async () => {

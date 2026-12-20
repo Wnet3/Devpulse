@@ -38,7 +38,16 @@ src/
 - The website signs users in with Supabase (GitHub). It sends the access token to the API as `Authorization: Bearer <token>`
 - `AuthGuard` (`src/auth`) checks the token with the project's public keys (`SUPABASE_URL`): nothing secret is stored. Only asymmetric signatures are accepted
 - Protect a route with `@UseGuards(AuthGuard)` and read the user with `@CurrentUser()`. A route without the guard is public
-- `GET /me` returns `{ id, login }` for the signed-in user, and 401 otherwise
+- The token proves only who the user is (`id`). The GitHub name and avatar are read from Supabase's `auth.identities` table, because `user_metadata` in the token can be edited by the user
+- `GET /me` returns `{ id, login, avatar }` for the signed-in user, and 401 otherwise
+
+## Discover (your own profile)
+
+- `GET /discover/options` (public) lists the choices and limits of the form: the website builds the form from it
+- `GET /discover/me` returns `{ profile }` (`null` when you have not joined)
+- `PUT /discover/me` joins or updates: `{ seeking, vibe, level, availability, topics, bio, offer, visible, acceptTerms }`. Joining needs `acceptTerms: true`, recorded with the terms version in `private.terms_acceptances`
+- `DELETE /discover/me` leaves the directory (204)
+- Input is checked with `zod` in `profile.ts`: unknown fields are refused. The allowed values live in `options.ts` and are repeated as database constraints; a test keeps both in sync
 
 ## Commands
 

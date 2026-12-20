@@ -21,14 +21,14 @@ async function setup() {
   return { verify: createVerifier(url, keys), sign }
 }
 
-test('accepts a valid token and reads the GitHub login', async () => {
+test('accepts a valid token and returns the user id', async () => {
   const { verify, sign } = await setup()
-  expect(await verify(await sign())).toEqual({ id: 'user-1', login: 'alice' })
+  expect(await verify(await sign())).toEqual({ id: 'user-1' })
 })
 
-test('login is null when the token carries none', async () => {
+test('ignores the editable user_metadata', async () => {
   const { verify, sign } = await setup()
-  expect(await verify(await sign({ claims: { user_metadata: {} } }))).toEqual({ id: 'user-1', login: null })
+  expect(await verify(await sign({ claims: { user_metadata: { user_name: 'someone-else' } } }))).toEqual({ id: 'user-1' })
 })
 
 test('rejects a token from another issuer, another audience, or expired', async () => {
