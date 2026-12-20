@@ -51,6 +51,16 @@ src/
 - Each profile comes with a GitHub snapshot in `github` (see below), `null` until the first one succeeds
 - Input is checked with `zod` in `profile.ts`: unknown fields are refused, and a list longer than 50 elements is refused before zod reads it. The allowed values live in `options.ts` and are repeated as database constraints; a test keeps both in sync
 
+## Discover (the directory)
+
+- `GET /discover/profiles` is public and read-only. It lists the visible profiles, newest first, and never calls GitHub (it reads the snapshots)
+- Filters (query string): `seeking`, `level`, `availability`, `topics`, `languages`, each a comma list (`?seeking=mentor,collaborator`). Choices of one filter are alternatives, filters add up. Plus `page` (1 to 25) and `limit` (1 to 20, default 20)
+- With a valid token and a profile, the result is ranked for you: each card carries `compatibility: { score, reasons }` and `ranked` is `true`. Without, `compatibility` is `null`. Your own profile never appears. A token that is present but invalid is refused (401)
+- The score is described in `src/modules/discover/SCORING.md`; `scoring-cases.json` holds the cases every engine must pass, and a test keeps the weights and the document in sync
+- Reasons are data (`{ kind: 'languages', names: [...] }`), never sentences: the website writes them in the reader's language
+- The API ranks at most 500 matching profiles per request (`candidateCap`); `hasMore` says whether another page exists
+- Responses never contain an e-mail, an internal id or the hidden profiles
+
 ## GitHub snapshot
 
 - What other members see about someone's GitHub (public repositories count, main languages, pinned repositories) is a snapshot stored in `discover.github_snapshots`. Reading the directory never calls GitHub
