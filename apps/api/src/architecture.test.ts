@@ -41,3 +41,11 @@ test('only src/database imports the pg driver', () => {
     .map(([file]) => file)
   expect(offenders).toEqual([])
 })
+
+// Only src/github talks to GitHub: the rest of the API uses GithubClient
+test('only src/github calls the network', () => {
+  const offenders = Object.entries(files)
+    .filter(([file, code]) => /\bfetch\s*\(/.test(code.replace(/\/\/.*$/gm, '')) && !file.startsWith('./github/') && !file.endsWith('.test.ts'))
+    .map(([file]) => file)
+  expect(offenders).toEqual([])
+})

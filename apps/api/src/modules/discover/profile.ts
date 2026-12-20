@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common'
 import { z } from 'zod'
+import type { GithubSnapshot } from '../../github'
 import { availabilityValues, levelValues, limits, seekingValues, vibeValues } from './options'
 import type { Availability, Level, Seeking, Vibe } from './options'
 
@@ -43,6 +44,8 @@ export type ProfileView = {
   bio: string
   offer: string
   visible: boolean
+  // Taken from GitHub when joining, then at most once a day. Null until the first one succeeds.
+  github: (GithubSnapshot & { syncedAt: string }) | null
 }
 
 export function parseProfileInput(body: unknown): ProfileInput {

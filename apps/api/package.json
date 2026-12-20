@@ -7,7 +7,8 @@
     "build": "tsc --noEmit && esbuild src/main.ts --bundle --platform=node --format=cjs --packages=external --outfile=dist/main.cjs",
     "start": "node dist/main.cjs",
     "test": "vitest run",
-    "migrate": "tsx --env-file=.env src/database/migrate.ts"
+    "migrate": "tsx --env-file=.env src/database/migrate.ts",
+    "github:check": "tsx --env-file=.env src/github/check.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.0",
