@@ -9,6 +9,7 @@ src/
   config/          reads and checks the environment
   auth/            checks the sign-in token (guard, current user)
   database/        the only door to PostgreSQL (service, pool, migration runner)
+  github/          the only door to GitHub (client, request, snapshot parsing)
   modules/
     health/
       index.ts               public entry (the only file others import)
@@ -47,7 +48,16 @@ src/
 - `GET /discover/me` returns `{ profile }` (`null` when you have not joined)
 - `PUT /discover/me` joins or updates: `{ seeking, vibe, level, availability, topics, bio, offer, visible, acceptTerms }`. Joining needs `acceptTerms: true`, recorded with the terms version in `private.terms_acceptances`
 - `DELETE /discover/me` leaves the directory (204)
+- Each profile comes with a GitHub snapshot in `github` (see below), `null` until the first one succeeds
 - Input is checked with `zod` in `profile.ts`: unknown fields are refused. The allowed values live in `options.ts` and are repeated as database constraints; a test keeps both in sync
+
+## GitHub snapshot
+
+- What other members see about someone's GitHub (public repositories count, main languages, pinned repositories) is a snapshot stored in `discover.github_snapshots`. Reading the directory never calls GitHub
+- It is taken when someone joins, then at most once a day, when they save their profile (`snapshot-policy.ts`). If GitHub fails (limit, outage), saving still works and the previous snapshot stays
+- `src/github` is the only code that calls GitHub: one GraphQL request, 8 seconds at most, everything it returns is checked before it is stored. A test keeps `fetch` out of the rest of the API
+- It needs `GITHUB_TOKEN` in `.env`: a token that reads public data only (no permission, no scope), created for DevPulse alone. Never put it in the chat, in code or in git
+- Check the real call with your token: `npm run github:check -- <login>` prints the snapshot (never the token)
 
 ## Commands
 
@@ -55,6 +65,7 @@ From the repository root:
 
 ```
 npm run migrate        # applies the database migrations
+npm run github:check -w @devpulse/api -- <login>   # tries the GitHub call with your token (or `npm run github:check -- <login>` inside apps/api)
 npm run dev:api        # starts on http://localhost:3000
 npm test               # all tests
 npm run build          # type check + bundle to apps/api/dist/main.cjs

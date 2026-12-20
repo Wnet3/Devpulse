@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { loadConfig } from '../config'
+import { loadDatabaseConfig } from '../config'
 import { pendingMigrations } from './migrations'
 import { createPool } from './pool'
 
@@ -9,7 +9,7 @@ const lockId = 727274
 
 async function main() {
   const dir = join(process.cwd(), 'migrations')
-  const pool = createPool(loadConfig(process.env).database)
+  const pool = createPool(loadDatabaseConfig(process.env))
   const client = await pool.connect()
   try {
     // One run at a time, even if two people start it together

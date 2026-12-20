@@ -1,19 +1,26 @@
-import { BadRequestException, ForbiddenException, Inject, Injectable } from '@nestjs/common'
+import { BadRequestException, ForbiddenException, Inject, Injectable, Logger } from '@nestjs/common'
 import { GithubIdentityService } from '../../auth'
 import type { AuthUser } from '../../auth'
 import { DatabaseService } from '../../database'
+import { GithubClient, GithubError } from '../../github'
 import type { ProfileInput, ProfileView } from './profile'
 import { ProfilesRepository } from './profiles.repository'
+import { isStale } from './snapshot-policy'
+import { SnapshotsRepository } from './snapshots.repository'
 
 // Version of the terms people accept when joining. Raise it when the terms change.
 export const TERMS_VERSION = '2026-12-draft'
 
 @Injectable()
 export class DiscoverService {
+  private readonly logger = new Logger(DiscoverService.name)
+
   constructor(
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(ProfilesRepository) private readonly profiles: ProfilesRepository,
     @Inject(GithubIdentityService) private readonly identities: GithubIdentityService,
+    @Inject(SnapshotsRepository) private readonly snapshots: SnapshotsRepository,
+    @Inject(GithubClient) private readonly github: GithubClient,
   ) {}
 
   getMine(user: AuthUser): Promise<ProfileView | null> {
@@ -29,11 +36,27 @@ export class DiscoverService {
     const existing = await this.profiles.findByUser(this.database, user.id)
     if (!existing && input.acceptTerms !== true) throw new BadRequestException('The terms must be accepted to join')
 
-    return this.database.transaction(async (db) => {
-      const saved = await this.profiles.upsert(db, user.id, identity, input)
+    const saved = await this.database.transaction(async (db) => {
+      const profile = await this.profiles.upsert(db, user.id, identity, input)
       if (input.acceptTerms === true) await this.profiles.recordAcceptance(db, user.id, TERMS_VERSION)
-      return saved
+      return profile
     })
+
+    // Saving never waits for GitHub to succeed: no snapshot is better than no profile
+    if (await this.refreshSnapshot(user.id, identity.login)) return (await this.profiles.findByUser(this.database, user.id)) ?? saved
+    return saved
+  }
+
+  // Takes a new snapshot when there is none or it is older than a day. True when one was saved.
+  private async refreshSnapshot(userId: string, login: string): Promise<boolean> {
+    try {
+      if (!isStale(await this.snapshots.syncedAt(this.database, userId))) return false
+      await this.snapshots.save(this.database, userId, await this.github.snapshot(login))
+      return true
+    } catch (error) {
+      this.logger.warn(`GitHub snapshot not saved: ${error instanceof GithubError ? error.kind : 'unexpected error'}`)
+      return false
+    }
   }
 
   leave(user: AuthUser) {
