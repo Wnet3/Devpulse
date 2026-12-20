@@ -5,7 +5,7 @@ import type { Language, PinnedRepo } from '../../github'
 import type { Availability, Level, Seeking, Vibe } from './options'
 import type { ProfileInput, ProfileView } from './profile'
 
-type ProfileRow = {
+export type ProfileRow = {
   github_login: string
   avatar_url: string | null
   seeking: Seeking[]
@@ -24,9 +24,9 @@ type ProfileRow = {
 }
 
 // Profile columns, and the snapshot of the same person when there is one
-const columns = `p.github_login, p.avatar_url, p.seeking, p.vibe, p.level, p.availability, p.topics, p.bio, p.offer, p.visible,
+export const columns = `p.github_login, p.avatar_url, p.seeking, p.vibe, p.level, p.availability, p.topics, p.bio, p.offer, p.visible,
   s.public_repos, s.languages, s.pinned, s.synced_at`
-const source = 'discover.profiles p left join discover.github_snapshots s on s.user_id = p.user_id'
+export const source = 'discover.profiles p left join discover.github_snapshots s on s.user_id = p.user_id'
 
 export function toView(row: ProfileRow): ProfileView {
   return {

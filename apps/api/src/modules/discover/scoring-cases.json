@@ -1,0 +1,331 @@
+{
+  "cases": [
+    {
+      "name": "same everything",
+      "you": {
+        "seeking": [
+          "collaborator"
+        ],
+        "level": "intermediate",
+        "availability": "part_time",
+        "topics": [
+          "ai",
+          "web"
+        ],
+        "languages": [
+          "TypeScript",
+          "Python"
+        ]
+      },
+      "them": {
+        "seeking": [
+          "collaborator"
+        ],
+        "level": "intermediate",
+        "availability": "part_time",
+        "topics": [
+          "ai",
+          "web"
+        ],
+        "languages": [
+          "TypeScript",
+          "Python"
+        ]
+      },
+      "expected": {
+        "score": 100,
+        "reasons": [
+          {
+            "kind": "goals",
+            "pairs": [
+              {
+                "you": "collaborator",
+                "them": "collaborator"
+              }
+            ]
+          },
+          {
+            "kind": "languages",
+            "names": [
+              "TypeScript",
+              "Python"
+            ]
+          },
+          {
+            "kind": "topics",
+            "names": [
+              "ai",
+              "web"
+            ]
+          },
+          {
+            "kind": "availability",
+            "value": "part_time"
+          },
+          {
+            "kind": "level",
+            "value": "intermediate"
+          }
+        ]
+      }
+    },
+    {
+      "name": "nothing in common",
+      "you": {
+        "seeking": [
+          "mentor"
+        ],
+        "level": "beginner",
+        "availability": "few_hours",
+        "topics": [
+          "ai"
+        ],
+        "languages": [
+          "Go"
+        ]
+      },
+      "them": {
+        "seeking": [
+          "project"
+        ],
+        "level": "expert",
+        "availability": "full_time",
+        "topics": [
+          "gaming"
+        ],
+        "languages": [
+          "Rust"
+        ]
+      },
+      "expected": {
+        "score": 0,
+        "reasons": []
+      }
+    },
+    {
+      "name": "a mentor answers a mentee, a beginner and an expert",
+      "you": {
+        "seeking": [
+          "mentor"
+        ],
+        "level": "beginner",
+        "availability": "part_time",
+        "topics": [
+          "web",
+          "ai"
+        ],
+        "languages": [
+          "Python"
+        ]
+      },
+      "them": {
+        "seeking": [
+          "mentee"
+        ],
+        "level": "expert",
+        "availability": "part_time",
+        "topics": [
+          "web"
+        ],
+        "languages": [
+          "Python",
+          "Go"
+        ]
+      },
+      "expected": {
+        "score": 90,
+        "reasons": [
+          {
+            "kind": "goals",
+            "pairs": [
+              {
+                "you": "mentor",
+                "them": "mentee"
+              }
+            ]
+          },
+          {
+            "kind": "languages",
+            "names": [
+              "Python"
+            ]
+          },
+          {
+            "kind": "topics",
+            "names": [
+              "web"
+            ]
+          },
+          {
+            "kind": "availability",
+            "value": "part_time"
+          }
+        ]
+      }
+    },
+    {
+      "name": "one goal out of two is answered, letter case ignored",
+      "you": {
+        "seeking": [
+          "collaborator",
+          "mentee"
+        ],
+        "level": "advanced",
+        "availability": "few_hours",
+        "topics": [
+          "ai",
+          "security",
+          "web"
+        ],
+        "languages": [
+          "TypeScript",
+          "Go"
+        ]
+      },
+      "them": {
+        "seeking": [
+          "collaborator"
+        ],
+        "level": "intermediate",
+        "availability": "part_time",
+        "topics": [
+          "security"
+        ],
+        "languages": [
+          "typescript"
+        ]
+      },
+      "expected": {
+        "score": 79,
+        "reasons": [
+          {
+            "kind": "goals",
+            "pairs": [
+              {
+                "you": "collaborator",
+                "them": "collaborator"
+              }
+            ]
+          },
+          {
+            "kind": "languages",
+            "names": [
+              "TypeScript"
+            ]
+          },
+          {
+            "kind": "topics",
+            "names": [
+              "security"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "joining a project meets a collaborator, and 37.5 rounds half up to 38",
+      "you": {
+        "seeking": [
+          "project"
+        ],
+        "level": "beginner",
+        "availability": "full_time",
+        "topics": [],
+        "languages": []
+      },
+      "them": {
+        "seeking": [
+          "collaborator",
+          "mentor"
+        ],
+        "level": "beginner",
+        "availability": "part_time",
+        "topics": [
+          "ai"
+        ],
+        "languages": [
+          "Go"
+        ]
+      },
+      "expected": {
+        "score": 38,
+        "reasons": [
+          {
+            "kind": "goals",
+            "pairs": [
+              {
+                "you": "project",
+                "them": "collaborator"
+              }
+            ]
+          },
+          {
+            "kind": "level",
+            "value": "beginner"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a reason lists three names at most",
+      "you": {
+        "seeking": [
+          "collaborator"
+        ],
+        "level": "advanced",
+        "availability": "full_time",
+        "topics": [],
+        "languages": [
+          "Go",
+          "Rust",
+          "C",
+          "Python"
+        ]
+      },
+      "them": {
+        "seeking": [
+          "collaborator"
+        ],
+        "level": "advanced",
+        "availability": "full_time",
+        "topics": [],
+        "languages": [
+          "Go",
+          "Rust",
+          "C",
+          "Python"
+        ]
+      },
+      "expected": {
+        "score": 80,
+        "reasons": [
+          {
+            "kind": "goals",
+            "pairs": [
+              {
+                "you": "collaborator",
+                "them": "collaborator"
+              }
+            ]
+          },
+          {
+            "kind": "languages",
+            "names": [
+              "Go",
+              "Rust",
+              "C"
+            ]
+          },
+          {
+            "kind": "availability",
+            "value": "full_time"
+          },
+          {
+            "kind": "level",
+            "value": "advanced"
+          }
+        ]
+      }
+    }
+  ]
+}

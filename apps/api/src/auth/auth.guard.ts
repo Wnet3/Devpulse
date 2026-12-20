@@ -24,7 +24,24 @@ export class AuthGuard implements CanActivate {
   }
 }
 
-// The signed-in user, inside a route protected by AuthGuard
+// For public routes that answer better to someone signed in. No token: the request goes through as a visitor.
+// A token that is present must be valid, so a broken or expired session is told apart from a visitor.
+@Injectable()
+export class OptionalAuthGuard implements CanActivate {
+  private readonly strict: AuthGuard
+
+  constructor(@Inject(TOKEN_VERIFIER) verify: TokenVerifier) {
+    this.strict = new AuthGuard(verify)
+  }
+
+  canActivate(context: ExecutionContext) {
+    const request = context.switchToHttp().getRequest<AuthedRequest>()
+    if (!request.headers.authorization) return true
+    return this.strict.canActivate(context)
+  }
+}
+
+// The signed-in user, inside a route protected by AuthGuard (undefined for a visitor on an OptionalAuthGuard route)
 export const CurrentUser = createParamDecorator(
   (_data: unknown, context: ExecutionContext) => context.switchToHttp().getRequest<AuthedRequest>().user,
 )
