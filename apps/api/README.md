@@ -61,6 +61,14 @@ src/
 - The API ranks at most 500 matching profiles per request (`candidateCap`); `hasMore` says whether another page exists
 - Responses never contain an e-mail, an internal id or the hidden profiles
 
+## Discover (contact)
+
+- `POST /discover/contacts/:login` (signed-in members) counts a click on "Contact" and answers `{ url, remaining }`: the GitHub address to open, built from the login stored in our database, and how many different people can still be contacted today
+- A member can contact up to 20 different people per day (UTC, `contact-policy.ts`). Contacting the same person again the same day is free. Past the limit: 429 with `{ message, limit, resetsAt }`
+- Only visible profiles can be contacted (404 otherwise); contacting yourself is refused (400)
+- The clicks are kept in `private.contact_clicks` (who, whom, which day), never shown, and a member's old days are deleted at each click. One request at a time per member (advisory lock), so two quick requests cannot both slip under the limit
+- The limit stops mass-contacting. It does not stop someone from reading the directory: that needs a rate limit on `GET /discover/profiles`, planned before going public
+
 ## GitHub snapshot
 
 - What other members see about someone's GitHub (public repositories count, main languages, pinned repositories) is a snapshot stored in `discover.github_snapshots`. Reading the directory never calls GitHub
