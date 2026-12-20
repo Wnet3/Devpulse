@@ -48,7 +48,16 @@ export type ProfileView = {
   github: (GithubSnapshot & { syncedAt: string }) | null
 }
 
+// No list of the form comes close to this size. A longer one is refused before zod looks at each element,
+// because validating a huge list costs memory even when it is going to be refused.
+export const maxListLength = 50
+
+function hasOversizedList(body: unknown): boolean {
+  return typeof body === 'object' && body !== null && Object.values(body).some((value) => Array.isArray(value) && value.length > maxListLength)
+}
+
 export function parseProfileInput(body: unknown): ProfileInput {
+  if (hasOversizedList(body)) throw new BadRequestException({ message: 'Invalid profile', issues: [{ field: '', message: 'A list is too long' }] })
   const result = profileInput.safeParse(body)
   if (!result.success) {
     throw new BadRequestException({

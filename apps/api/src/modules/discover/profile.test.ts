@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common'
 import { expect, test } from 'vitest'
-import { parseProfileInput } from './profile'
+import { limits, seekingValues } from './options'
+import { maxListLength, parseProfileInput } from './profile'
 
 const valid = {
   seeking: ['collaborator'],
@@ -51,4 +52,16 @@ test('refuses bad profiles', () => {
     null,
   ]
   for (const body of bad) expect(() => parseProfileInput(body)).toThrow(BadRequestException)
+})
+
+test('a huge list is refused at once, whatever its content', () => {
+  const huge = Array.from({ length: maxListLength + 1 }, () => 'x')
+  expect(() => parseProfileInput({ ...valid, topics: huge })).toThrow(BadRequestException)
+  expect(() => parseProfileInput({ ...valid, seeking: huge })).toThrow(BadRequestException)
+  expect(() => parseProfileInput({ ...valid, unknown: huge })).toThrow(BadRequestException)
+})
+
+test('the limit is far above what the form allows', () => {
+  expect(maxListLength > limits.topics).toEqual(true)
+  expect(maxListLength > seekingValues.length).toEqual(true)
 })

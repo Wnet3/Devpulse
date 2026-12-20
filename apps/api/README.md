@@ -49,7 +49,7 @@ src/
 - `PUT /discover/me` joins or updates: `{ seeking, vibe, level, availability, topics, bio, offer, visible, acceptTerms }`. Joining needs `acceptTerms: true`, recorded with the terms version in `private.terms_acceptances`
 - `DELETE /discover/me` leaves the directory (204)
 - Each profile comes with a GitHub snapshot in `github` (see below), `null` until the first one succeeds
-- Input is checked with `zod` in `profile.ts`: unknown fields are refused. The allowed values live in `options.ts` and are repeated as database constraints; a test keeps both in sync
+- Input is checked with `zod` in `profile.ts`: unknown fields are refused, and a list longer than 50 elements is refused before zod reads it. The allowed values live in `options.ts` and are repeated as database constraints; a test keeps both in sync
 
 ## GitHub snapshot
 
@@ -65,9 +65,9 @@ From the repository root:
 
 ```
 npm run migrate        # applies the database migrations
-npm run github:check -w @devpulse/api -- <login>   # tries the GitHub call with your token (or `npm run github:check -- <login>` inside apps/api)
+npm run github:check -- <login>   # tries the GitHub call with your token
 npm run dev:api        # starts on http://localhost:3000
-npm test               # all tests
+npm test               # all tests (the commands of this list are checked by src/scripts.test.ts)
 npm run build          # type check + bundle to apps/api/dist/main.cjs
 ```
 
