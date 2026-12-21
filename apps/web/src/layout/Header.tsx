@@ -15,14 +15,14 @@ export default function Header({ path, collapsed, onToggleSidebar }: Props) {
   return (
     <header className="topbar">
       {/* The screen width decides which of the two buttons is shown */}
-      <button className="square phone-only" aria-label={t.menu} onClick={() => setOpen(true)}>
+      <button className="square phone-only" aria-label={t.menu} data-track="menu-open" onClick={() => setOpen(true)}>
         <MenuIcon />
       </button>
-      <button className="square wide-only" aria-label={t.sidebar} aria-expanded={!collapsed} onClick={onToggleSidebar}>
+      <button className="square wide-only" aria-label={t.sidebar} aria-expanded={!collapsed} data-track="sidebar-toggle" onClick={onToggleSidebar}>
         <MenuIcon />
       </button>
-      <a className="brand" href={paths.home}>DevPulse</a>
-      <button className="square lang" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')}>
+      <a className="brand" href={paths.home} data-track="brand">DevPulse</a>
+      <button className="square lang" data-track="language-switch" onClick={() => setLang(lang === 'en' ? 'fr' : 'en')}>
         {lang === 'en' ? 'FR' : 'EN'}
       </button>
       <AuthButton />

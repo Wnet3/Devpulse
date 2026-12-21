@@ -1,8 +1,8 @@
 import { HttpException } from '@nestjs/common'
 import { expect, test } from 'vitest'
 import type { DatabaseService } from '../../database'
-import type { IngestBody } from './events'
-import type { EventRow, TelemetryRepository, VisitorProfile } from './telemetry.repository'
+import type { AnonymousBody, IngestBody } from './events'
+import type { EventRow, TelemetryRepository, VisitProfile, VisitorProfile } from './telemetry.repository'
 import { sessionOf } from './telemetry.repository'
 import { TelemetryService, countryOf, limits } from './telemetry.service'
 
@@ -12,15 +12,19 @@ const session = { language: 'en' as const, timezone: 'Africa/Lubumbashi', device
 function setup(failing = false) {
   const touched: { visitorId: string; userId: string | null; session: VisitorProfile | null }[] = []
   const rows: EventRow[] = []
+  const visits: { visitId: string; profile: VisitProfile | null }[] = []
+  const anonymousRows: { visitId: string; events: { name: string; props: unknown }[] }[] = []
   const repository = {
     touchVisitor: async (_db: unknown, id: string, userId: string | null, profile: VisitorProfile | null) => void touched.push({ visitorId: id, userId, session: profile }),
+    touchVisit: async (_db: unknown, visitId: string, profile: VisitProfile | null) => void visits.push({ visitId, profile }),
+    insertAnonymousEvents: async (_db: unknown, visitId: string, events: { name: string; props: unknown }[]) => void anonymousRows.push({ visitId, events }),
     insertEvents: async (_db: unknown, list: EventRow[]) => {
       if (failing) throw new Error('database down')
       rows.push(...list)
     },
   } as unknown as TelemetryRepository
   const database = { transaction: async (run: (db: unknown) => unknown) => run({}) } as unknown as DatabaseService
-  return { service: new TelemetryService(database, repository), touched, rows }
+  return { service: new TelemetryService(database, repository), touched, rows, visits, anonymousRows }
 }
 
 const body = (events: IngestBody['events']): IngestBody => ({ visitorId, events })
@@ -70,4 +74,31 @@ test('the country comes from the network header, and only if it is a real code',
 
 test('only a session start carries a device profile', () => {
   expect(sessionOf([view], 'CD')).toEqual(null)
+})
+
+const visitId = '9a1c7e52-3b64-4d0f-8e21-5f6a7b8c9d0e'
+const visit = { language: 'fr' as const, device: 'mobile' as const, os: 'Android 14', browser: 'Chrome 131', screen: '412x915' }
+const anonymousBody = (events: AnonymousBody['events']): AnonymousBody => ({ visitId, events })
+
+test('an anonymous visit is stored with its country, and with no account and no visitor', async () => {
+  const { service, visits, anonymousRows, rows, touched } = setup()
+  await service.ingestAnonymous(anonymousBody([{ name: 'visit_start', props: visit }, view]), 'CD')
+  expect(visits).toEqual([{ visitId, profile: { ...visit, country: 'CD', referrer: null } }])
+  expect(anonymousRows).toEqual([{ visitId, events: [{ name: 'visit_start', props: visit }, { name: 'page_view', props: { path: '/' } }] }])
+  expect(rows).toEqual([])
+  expect(touched).toEqual([])
+})
+
+test('a batch without the start of the visit still has its visit', async () => {
+  const { service, visits } = setup()
+  await service.ingestAnonymous(anonymousBody([view]), null)
+  expect(visits).toEqual([{ visitId, profile: null }])
+})
+
+test('anonymous visits are limited apart: flooding them does not block the people who signed up', async () => {
+  const { service } = setup()
+  const many = Array.from({ length: 25 }, () => view)
+  for (let sent = 0; sent + 25 <= limits.perVisitor.events; sent += 25) await service.ingestAnonymous(anonymousBody(many), null)
+  await expect(service.ingestAnonymous(anonymousBody(many), null)).rejects.toBeInstanceOf(HttpException)
+  await service.ingest(body([view]), null, null)
 })

@@ -34,7 +34,7 @@ export default function Similar({ login, repos }: { login: string; repos: Repo[]
   if (!matches)
     return (
       <>
-        <button className="btn mt-4 w-full py-2 text-sm font-medium" onClick={find} disabled={loading}>
+        <button className="btn mt-4 w-full py-2 text-sm font-medium" data-track="similar-find" onClick={find} disabled={loading}>
           {loading ? common.loading : t.find}
         </button>
         {failed && <p className="muted mt-2 text-xs">{t.error}</p>}
@@ -60,10 +60,10 @@ export default function Similar({ login, repos }: { login: string; repos: Repo[]
                 <div className="flex items-center gap-3">
                   <img className="h-10 w-10 rounded-full" src={m.avatar} alt="" />
                   <div className="min-w-0 flex-1">
-                    <a className="link text-sm font-semibold break-all" href={paths.profile(m.login)}>{m.login}</a>
+                    <a className="link text-sm font-semibold break-all" data-track="similar-profile" href={paths.profile(m.login)}>{m.login}</a>
                     <p className="text-xs font-semibold">{m.score}/100</p>
                   </div>
-                  <a className="btn px-3 py-1 text-xs" href={paths.comparison(login, m.login)}>{t.compare}</a>
+                  <a className="btn px-3 py-1 text-xs" data-track="similar-compare" href={paths.comparison(login, m.login)}>{t.compare}</a>
                 </div>
                 {m.pairs.length > 0 && <p className="muted mt-3 text-xs">{t.projects}</p>}
                 {m.pairs.map((p) => (

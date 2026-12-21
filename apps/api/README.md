@@ -84,13 +84,15 @@ src/
 
 ## Usage data (telemetry)
 
-- The website reports how it is used (pages, loading time, errors, the steps of the join form, device, browser, language) to `POST /telemetry`, only for people who ticked the consent box. The API adds a few events itself: searches, contacts, profile saves, GitHub failures
-- A visitor is a random identifier made in the browser. No IP address is stored: the country comes from the header the hosting network adds (`x-vercel-ip-country` or `cf-ipcountry`). The raw user agent is not stored, only its families (device, system, browser)
-- `src/modules/telemetry/events.ts` is the whitelist: an event or a property that is not listed there is refused, so nothing else can slip in. Add an event there, with a test, before sending it from the website
-- Tables are `private.visitors` and `private.events` (migration `0006`). They are never read by the public API
-- Limits: 120 events per minute per visitor, 3000 per minute for the whole server (429 beyond). Measuring never breaks a request: if the database refuses an event, a warning is logged and the request goes on
+Two kinds of measuring, in two sets of tables. A visitor is in exactly one of them.
+
+- **Detailed**, `POST /telemetry`: only for people who ticked the box of the sign-in panel. Stored in `private.visitors` and `private.events`, linked to the account when signed in. The API adds events itself: searches, contacts, profile saves, GitHub failures
+- **Anonymous**, `POST /telemetry/anonymous`: for everyone else, unless they turned it off on the privacy page. A visit is a random number the browser holds in memory; it reads no sign-in, so nothing can be linked to an account. Stored in `private.anonymous_visits` and `private.anonymous_events`, which have no column for an account
+- Both report how pages are read: page views, time on page, how far down, what is pressed (a code named in the website, never text), loading, errors, and the device families (no raw user agent). No IP address is stored: the country comes from the header the hosting network adds (`x-vercel-ip-country` or `cf-ipcountry`)
+- `src/modules/telemetry/events.ts` is the whitelist: an event or a property that is not listed there is refused, so nothing else can slip in. Add an event there, with a test, before sending it from the website, and update the privacy policy in the same change
+- Limits: 120 events per minute per visitor (or visit), 3000 per minute for the whole server, counted apart for each kind (429 beyond). Measuring never breaks a request: if the database refuses an event, a warning is logged and the request goes on
 - Nothing is deleted by a timer. When an account is deleted, its rows are unlinked from it (`on delete set null`)
-- Read it with `npm run telemetry:report` (or `-- 30` for the last 30 days): visitors, devices, countries, funnel of the join form, searches without result, loading times, errors, contacts
+- Read it with `npm run telemetry:report` (or `-- 30` for the last 30 days): visitors, devices, countries, the join funnel, searches without result, loading times, errors, contacts, and for anonymous visits the pages, time spent, how far they are read, what is pressed and where people leave
 
 ## Commands
 

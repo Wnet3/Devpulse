@@ -16,7 +16,7 @@ export default function AuthButton() {
   if (!account) {
     return (
       <>
-        <button className="square" popoverTarget="signin-menu">
+        <button className="square" popoverTarget="signin-menu" data-track="signin-open">
           {t.signIn}
         </button>
         <div

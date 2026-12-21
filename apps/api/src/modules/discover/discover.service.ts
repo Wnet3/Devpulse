@@ -10,7 +10,7 @@ import { isStale } from './snapshot-policy'
 import { SnapshotsRepository } from './snapshots.repository'
 
 // Version of the terms people accept when joining. Raise it when the terms change.
-export const TERMS_VERSION = '2026-12-draft-2'
+export const TERMS_VERSION = '2026-12-21'
 
 @Injectable()
 export class DiscoverService {

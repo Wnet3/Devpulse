@@ -12,6 +12,7 @@ export default function NavLinks({ path, onSelect }: { path: string; onSelect?: 
         className="nav-link"
         href={menu.path}
         title={menu.label[lang]}
+        data-track={`nav-${menu.path.replace(/^\//, '') || 'home'}`}
         aria-current={path === menu.path ? 'page' : undefined}
         onClick={onSelect}
       >

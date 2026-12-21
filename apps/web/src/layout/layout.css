@@ -13,6 +13,7 @@
 .frame { display: flex; min-height: calc(100vh - 61px); }
 .page { flex: 1; min-width: 0; max-width: 640px; margin: 0 auto; padding: 16px; container-type: inline-size; }
 .sidebar { display: none; }
+.site-footer { display: flex; gap: 16px; padding: 16px; border-top: 1px solid var(--line); font-size: 13px; }
 .wide-only { display: none; }
 
 .drawer {

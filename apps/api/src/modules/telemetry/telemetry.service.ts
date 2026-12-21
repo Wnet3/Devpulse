@@ -1,8 +1,8 @@
 import { HttpException, HttpStatus, Inject, Injectable, Logger } from '@nestjs/common'
 import { DatabaseService } from '../../database'
-import type { IngestBody, ServerEvent } from './events'
+import type { AnonymousBody, IngestBody, ServerEvent } from './events'
 import { RateLimiter } from './rate-limit'
-import { TelemetryRepository, sessionOf } from './telemetry.repository'
+import { TelemetryRepository, sessionOf, visitOf } from './telemetry.repository'
 
 // Per visitor, and for the whole server: enough for real use, too little to flood the database
 export const limits = { perVisitor: { events: 120, windowMs: 60_000 }, global: { events: 3000, windowMs: 60_000 } }
@@ -19,6 +19,9 @@ export class TelemetryService {
   private readonly logger = new Logger(TelemetryService.name)
   private readonly perVisitor = new RateLimiter(limits.perVisitor.events, limits.perVisitor.windowMs)
   private readonly global = new RateLimiter(limits.global.events, limits.global.windowMs)
+  // Apart from the others: a flood of anonymous visits must not stop the people who signed up
+  private readonly perVisit = new RateLimiter(limits.perVisitor.events, limits.perVisitor.windowMs)
+  private readonly anonymousGlobal = new RateLimiter(limits.global.events, limits.global.windowMs)
 
   constructor(
     @Inject(DatabaseService) private readonly database: DatabaseService,
@@ -37,6 +40,18 @@ export class TelemetryService {
         db,
         body.events.map((event) => ({ name: event.name, visitorId: body.visitorId, userId, props: event.props })),
       )
+    })
+  }
+
+  // What a browser reports for someone who did not sign in: no account, no identifier kept on the device.
+  async ingestAnonymous(body: AnonymousBody, country: string | null): Promise<void> {
+    const cost = body.events.length
+    if (!this.perVisit.allow(body.visitId, cost) || !this.anonymousGlobal.allow('all', cost)) {
+      throw new HttpException('Too many events', HttpStatus.TOO_MANY_REQUESTS)
+    }
+    await this.database.transaction(async (db) => {
+      await this.repository.touchVisit(db, body.visitId, visitOf(body.events, country))
+      await this.repository.insertAnonymousEvents(db, body.visitId, body.events.map((event) => ({ name: event.name, props: event.props })))
     })
   }
 

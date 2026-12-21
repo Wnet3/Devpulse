@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import Footer from './layout/Footer'
 import Header from './layout/Header'
 import Sidebar from './layout/Sidebar'
 import { useSidebar } from './layout/useSidebar'
@@ -24,6 +25,7 @@ export default function App() {
           <route.Page key={route.keepFor?.(params) ?? id} params={params} />
         </main>
       </div>
+      <Footer />
     </>
   )
 }

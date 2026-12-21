@@ -91,4 +91,52 @@ export const reportQueries: ReportQuery[] = [
     sql: `select props->>'kind' as kind, count(*) as times
           from private.events where name = 'github_error' and ${since('at')} group by 1 order by 2 desc`,
   },
+  // People who did not sign in (private.anonymous_visits and private.anonymous_events)
+  {
+    title: 'Anonymous visits',
+    sql: `select count(*) as visits,
+                 count(*) filter (where exists (select 1 from private.anonymous_events e where e.visit_id = v.visit_id and e.name = 'signin_panel')) as opened_sign_in
+          from private.anonymous_visits v where ${since('started_at')}`,
+  },
+  ...(['device', 'os', 'browser', 'language', 'country'] as const).map((column) => ({
+    title: `Anonymous visits by ${column}`,
+    sql: `select coalesce(${column}, 'unknown') as ${column}, count(*) as visits
+          from private.anonymous_visits where ${since('started_at')} group by 1 order by 2 desc limit 20`,
+  })),
+  {
+    title: 'Anonymous: where visits come from',
+    sql: `select coalesce(referrer, 'direct') as referrer, count(*) as visits
+          from private.anonymous_visits where ${since('started_at')} group by 1 order by 2 desc limit 20`,
+  },
+  {
+    title: 'Anonymous: pages, time spent (seconds, median) and visits',
+    sql: `select p.path, p.visits, round(t.median) as median_seconds
+          from (select props->>'path' as path, count(distinct visit_id) as visits
+                from private.anonymous_events where name = 'page_view' and ${since('at')} group by 1) p
+          left join (select props->>'path' as path, percentile_cont(0.5) within group (order by (props->>'seconds')::numeric) as median
+                     from private.anonymous_events where name = 'page_time' and ${since('at')} group by 1) t using (path)
+          order by p.visits desc limit 20`,
+  },
+  {
+    title: 'Anonymous: how far pages are read (visits that reached each depth)',
+    sql: `select props->>'path' as path, props->>'depth' as depth, count(distinct visit_id) as visits
+          from private.anonymous_events where name = 'scroll' and ${since('at')} group by 1, 2 order by 1, 2::int`,
+  },
+  {
+    title: 'Anonymous: what is pressed',
+    sql: `select props->>'target' as target, count(*) as presses, count(distinct visit_id) as visits
+          from private.anonymous_events where name = 'interaction' and ${since('at')} group by 1 order by 2 desc limit 30`,
+  },
+  {
+    title: 'Anonymous: the last page of a visit (where people leave)',
+    sql: `select path, count(*) as visits from (
+            select distinct on (visit_id) props->>'path' as path
+            from private.anonymous_events where name = 'page_view' and ${since('at')} order by visit_id, at desc, id desc
+          ) final_pages group by 1 order by 2 desc limit 20`,
+  },
+  {
+    title: 'Anonymous: errors in the browser',
+    sql: `select props->>'message' as message, props->>'path' as path, count(*) as times, count(distinct visit_id) as visits
+          from private.anonymous_events where name = 'error' and ${since('at')} group by 1, 2 order by 3 desc limit 20`,
+  },
 ]
