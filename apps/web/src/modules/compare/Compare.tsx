@@ -112,8 +112,8 @@ export default function Compare() {
         <input className={input} placeholder={t.first} autoCapitalize="none" value={first} onChange={(e) => setFirst(e.target.value)} />
         <input className={input} placeholder={t.second} autoCapitalize="none" value={second} onChange={(e) => setSecond(e.target.value)} />
         <div className="flex gap-2">
-          <button type="button" className="card px-4 text-sm" onClick={swap}>⇅ {t.swap}</button>
-          <button className="primary flex-1 rounded-xl py-2 text-sm font-medium" disabled={loading}>
+          <button type="button" className="card px-4 text-sm" data-track="compare-swap" onClick={swap}>⇅ {t.swap}</button>
+          <button className="primary flex-1 rounded-xl py-2 text-sm font-medium" data-track="compare-run" disabled={loading}>
             {loading ? '...' : t.go}
           </button>
         </div>
@@ -173,7 +173,7 @@ export default function Compare() {
             </Suspense>
 
             <p className="muted mt-3 text-xs">{t.note}</p>
-            <button className="card mt-3 w-full py-2 text-sm" onClick={share}>
+            <button className="card mt-3 w-full py-2 text-sm" data-track="compare-share" onClick={share}>
               {copied ? t.copied : t.share}
             </button>
           </>

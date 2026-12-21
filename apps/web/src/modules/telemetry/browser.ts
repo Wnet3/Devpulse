@@ -1,11 +1,15 @@
 import { readStored, writeStored } from '../../shared/storage'
 import { describeAgent } from './agent'
-import { sendEvents, telemetryEnabled } from './api'
+import { isOptedOut, onOptOutChange, toAnonymous } from './anonymous'
+import { sendAnonymous, sendEvents, telemetryEnabled } from './api'
 import { cleanMessage, cleanSource, referrerHost } from './clean'
 import { hasConsent, onConsentChange, visitorId } from './consent'
+import { randomId } from './id'
 import { pagePath } from './path'
+import { createClock, createDepth, targetName } from './reading'
+import type { Stretch } from './reading'
 import { createTracker } from './tracker'
-import type { Event, Session } from './tracker'
+import type { AnonymousEvent, Event, Session } from './tracker'
 
 const lastKey = 'dp.last'
 let memoryLast: number | null = null
@@ -24,6 +28,12 @@ function session(): Session {
     screen: `${clampScreen(screen.width)}x${clampScreen(screen.height)}`,
     referrer: referrerHost(document.referrer, location.hostname),
   }
+}
+
+// A visit that accepted nothing: the same, without the time zone
+function visit(): AnonymousEvent {
+  const { device, os, browser, language, screen, referrer } = session()
+  return { name: 'visit_start', props: { device, os, browser, language, screen, referrer } }
 }
 
 const clampScreen = (value: number) => Math.min(Math.max(Math.round(value), 100), 99999)
@@ -50,10 +60,10 @@ async function deliver(events: Event[], keepalive: boolean) {
   if (status === 401 && bearer) await sendEvents(id, events, null, keepalive)
 }
 
-const tracker = createTracker({
-  consented: hasConsent,
+const consented = createTracker<Event>({
+  allowed: hasConsent,
   now: Date.now,
-  session,
+  session: () => ({ name: 'session_start', props: session() }),
   lastActive: {
     get: () => memoryLast ?? (Number(readStored(lastKey)) || null),
     set: (at) => {
@@ -70,14 +80,73 @@ const tracker = createTracker({
   },
 })
 
-export const track = (event: Event) => telemetryEnabled && tracker.track(event)
+// For visitors who did not accept anything: the visit lives in this page only, nothing is stored in the browser
+const visitId = randomId()
+let visitLast: number | null = null
+const anonymous = createTracker<AnonymousEvent>({
+  allowed: () => !hasConsent() && !isOptedOut(),
+  now: Date.now,
+  session: visit,
+  lastActive: { get: () => visitLast, set: (at) => void (visitLast = at) },
+  send: async (events, keepalive) => {
+    if (telemetryEnabled) await sendAnonymous(visitId, events, keepalive)
+  },
+  later: (run, ms) => {
+    const timer = setTimeout(run, ms)
+    return () => clearTimeout(timer)
+  },
+})
+
+// Who gets the event: the detailed measure for those who accepted, the anonymous one for the others
+export function track(event: Event) {
+  if (!telemetryEnabled) return
+  if (hasConsent()) return void consented.track(event)
+  const light = toAnonymous(event)
+  if (light) anonymous.track(light)
+}
+
+const clock = createClock(Date.now)
+const depth = createDepth()
+
+function reportTime(stretch: Stretch | null) {
+  if (stretch) track({ name: 'page_time', props: stretch })
+}
 
 // A page of the site was shown (called again with the same page, it counts once)
 export function trackPage(pathname: string) {
   const path = pagePath(pathname)
-  if (!hasConsent() || path === lastPage) return
+  if (path === lastPage) return
   lastPage = path
+  reportTime(clock.show(path, document.visibilityState === 'visible'))
+  depth.reset(path)
   track({ name: 'page_view', props: { path } })
+  // The page has drawn itself by then: a short page is seen entirely
+  setTimeout(checkDepth, 600)
+}
+
+// How far down the page the screen has been
+function checkDepth() {
+  const page = document.documentElement
+  const seen = (window.scrollY + window.innerHeight) / Math.max(page.scrollHeight, 1)
+  for (const reached of depth.reach(seen)) track({ name: 'scroll', props: { path: depth.path(), depth: reached } })
+}
+
+// What is pressed: only buttons and links that carry a name given in the code (data-track="nav-discover")
+function watchReading() {
+  let waiting = false
+  addEventListener('scroll', () => {
+    if (waiting) return
+    waiting = true
+    requestAnimationFrame(() => {
+      waiting = false
+      checkDepth()
+    })
+  }, { passive: true })
+  document.addEventListener('click', (event) => {
+    const element = event.target instanceof Element ? event.target.closest('[data-track]') : null
+    const target = targetName(element?.getAttribute('data-track'))
+    if (target) track({ name: 'interaction', props: { target } })
+  }, true)
 }
 
 const ms = (value: number) => Math.min(Math.max(Math.round(value), 0), 600_000)
@@ -144,15 +213,29 @@ export function startTelemetry(options: { getToken: () => Promise<string | null>
   getToken = options.getToken
   watchLoading()
   watchErrors()
-  const leave = () => void tracker.flush(true)
+  watchReading()
+  const leave = () => {
+    reportTime(clock.hide())
+    void consented.flush(true)
+    void anonymous.flush(true)
+  }
   addEventListener('pagehide', leave)
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && leave())
+  document.addEventListener('visibilitychange', () => (document.visibilityState === 'hidden' ? leave() : clock.resume()))
+  // The kind of measuring changes with a choice: what was waiting for the other kind is forgotten, and the page is counted again
+  const restart = () => {
+    lastPage = ''
+    trackPage(location.pathname)
+  }
   onConsentChange((granted) => {
-    if (granted) trackPage(location.pathname)
+    if (granted) anonymous.clear()
     else {
-      tracker.clear()
-      lastPage = ''
+      consented.clear()
       memoryLast = null
     }
+    restart()
+  })
+  onOptOutChange(() => {
+    if (isOptedOut()) anonymous.clear()
+    else restart()
   })
 }

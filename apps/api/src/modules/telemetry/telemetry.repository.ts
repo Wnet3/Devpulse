@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import type { Queryable } from '../../database'
-import type { ClientEvent } from './events'
+import type { AnonymousEvent, ClientEvent } from './events'
 
 export type VisitorProfile = {
   language: string
@@ -12,6 +12,8 @@ export type VisitorProfile = {
   screen: string
   referrer: string | null
 }
+
+export type VisitProfile = Omit<VisitorProfile, 'timezone'>
 
 export type EventRow = { name: string; visitorId: string | null; userId: string | null; props: Record<string, unknown> }
 
@@ -43,6 +45,35 @@ export class TelemetryRepository {
     )
   }
 
+  // The visit exists after this call. What we learn about the device is kept from the first batch that carries it.
+  async touchVisit(db: Queryable, visitId: string, profile: VisitProfile | null) {
+    await db.query(
+      `insert into private.anonymous_visits (visit_id, language, country, device, os, browser, screen, referrer)
+       values ($1, $2, $3, $4, $5, $6, $7, $8)
+       on conflict (visit_id) do update set
+         language = coalesce(private.anonymous_visits.language, excluded.language),
+         country = coalesce(private.anonymous_visits.country, excluded.country),
+         device = coalesce(private.anonymous_visits.device, excluded.device),
+         os = coalesce(private.anonymous_visits.os, excluded.os),
+         browser = coalesce(private.anonymous_visits.browser, excluded.browser),
+         screen = coalesce(private.anonymous_visits.screen, excluded.screen),
+         referrer = coalesce(private.anonymous_visits.referrer, excluded.referrer)`,
+      [
+        visitId, profile?.language ?? null, profile?.country ?? null, profile?.device ?? null,
+        profile?.os ?? null, profile?.browser ?? null, profile?.screen ?? null, profile?.referrer ?? null,
+      ],
+    )
+  }
+
+  async insertAnonymousEvents(db: Queryable, visitId: string, events: { name: string; props: Record<string, unknown> }[]) {
+    if (events.length === 0) return
+    await db.query(
+      `insert into private.anonymous_events (name, visit_id, props)
+       select name, $1::uuid, props from unnest($2::text[], $3::jsonb[]) as e(name, props)`,
+      [visitId, events.map((event) => event.name), events.map((event) => JSON.stringify(event.props))],
+    )
+  }
+
   async insertEvents(db: Queryable, rows: EventRow[]) {
     if (rows.length === 0) return
     await db.query(
@@ -63,4 +94,11 @@ export const sessionOf = (events: ClientEvent[], country: string | null): Visito
   if (!start || start.name !== 'session_start') return null
   const { language, timezone, device, os, browser, screen, referrer } = start.props
   return { language, timezone, country, device, os, browser, screen, referrer: referrer ?? null }
+}
+
+export const visitOf = (events: AnonymousEvent[], country: string | null): VisitProfile | null => {
+  const start = events.find((event) => event.name === 'visit_start')
+  if (!start || start.name !== 'visit_start') return null
+  const { language, device, os, browser, screen, referrer } = start.props
+  return { language, country, device, os, browser, screen, referrer: referrer ?? null }
 }

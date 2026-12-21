@@ -10,7 +10,7 @@ export default function RepoList({ repos }: { repos: Repo[] }) {
       <ul className="rows">
         {repos.map((repo) => (
           <li key={repo.id} className="p-4">
-            <a className="link text-sm font-semibold break-all" href={repo.html_url}>
+            <a className="link text-sm font-semibold break-all" data-track="repo-open" href={repo.html_url}>
               {repo.name}
             </a>
             {repo.description && <p className="muted mt-1 text-xs">{repo.description}</p>}

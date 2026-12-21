@@ -25,7 +25,7 @@ export default function SearchForm({ initial = '' }: { initial?: string }) {
         value={name}
         onChange={(e) => setName(e.target.value)}
       />
-      <button>{t.search}</button>
+      <button data-track="search-profile">{t.search}</button>
     </form>
   )
 }

@@ -1,8 +1,9 @@
 import { useI18n } from '../../shared/i18n'
+import { MeasurementChoice } from '../telemetry'
 import { text, termsVersion } from './text'
 import './legal.css'
 
-// One document: a title, the draft notice, then the sections in order
+// One document: a title, then the sections in order
 function Document({ which }: { which: 'terms' | 'privacy' }) {
   const { t } = useI18n(text)
   const doc = t[which]
@@ -11,7 +12,6 @@ function Document({ which }: { which: 'terms' | 'privacy' }) {
     <article className="legal">
       <h1 className="legal-title">{doc.title}</h1>
       <p className="muted legal-meta">{t.version} {termsVersion}</p>
-      <p className="legal-draft">{t.draft}</p>
       {doc.sections.map((section) => (
         <section key={section.heading}>
           <h2>{section.heading}</h2>
@@ -27,6 +27,7 @@ function Document({ which }: { which: 'terms' | 'privacy' }) {
           )}
         </section>
       ))}
+      {which === 'privacy' && <MeasurementChoice />}
     </article>
   )
 }

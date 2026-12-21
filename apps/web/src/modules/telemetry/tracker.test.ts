@@ -7,10 +7,10 @@ const view = (path: string): Event => ({ name: 'page_view', props: { path } })
 
 function setup(consented = true) {
   const state = { consented, now: 1_000_000, last: null as number | null, sent: [] as { events: Event[]; keepalive: boolean }[], timers: [] as (() => void)[], failing: false }
-  const deps: Deps = {
-    consented: () => state.consented,
+  const deps: Deps<Event> = {
+    allowed: () => state.consented,
     now: () => state.now,
-    session: () => session,
+    session: () => ({ name: 'session_start', props: session }),
     lastActive: { get: () => state.last, set: (at) => void (state.last = at) },
     send: async (events, keepalive) => {
       if (state.failing) throw new Error('offline')

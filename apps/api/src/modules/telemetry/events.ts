@@ -8,7 +8,27 @@ const text = (max: number) => z.string().trim().min(1).max(max)
 const path = z.string().max(120).regex(/^\/[A-Za-z0-9._~\-/:]*$/)
 const ms = z.number().int().min(0).max(600_000)
 
+const slug = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,39}$/)
+
+// How a page is read: how long, how far, what is pressed. The same for visitors who signed up and for those who did not.
+const behaviour = [
+  z.object({ name: z.literal('page_view'), props: z.object({ path }).strict() }),
+  z.object({ name: z.literal('page_time'), props: z.object({ path, seconds: z.number().int().min(1).max(3600) }).strict() }),
+  z.object({ name: z.literal('scroll'), props: z.object({ path, depth: z.union([z.literal(25), z.literal(50), z.literal(75), z.literal(100)]) }).strict() }),
+  // The name of a button or a link, chosen by us in the code (data-track), never what the person typed or read
+  z.object({ name: z.literal('interaction'), props: z.object({ target: slug }).strict() }),
+  z.object({
+    name: z.literal('perf'),
+    props: z.object({ path, navigationMs: ms, domReadyMs: ms, lcpMs: ms.optional() }).strict(),
+  }),
+  z.object({
+    name: z.literal('error'),
+    props: z.object({ path, message: text(200), source: text(200).optional(), line: z.number().int().min(0).max(1_000_000).optional() }).strict(),
+  }),
+] as const
+
 export const clientEvents = [
+  ...behaviour,
   z.object({
     name: z.literal('session_start'),
     props: z
@@ -22,15 +42,6 @@ export const clientEvents = [
         referrer: text(100).optional(), // the site it came from (host only), when there is one
       })
       .strict(),
-  }),
-  z.object({ name: z.literal('page_view'), props: z.object({ path }).strict() }),
-  z.object({
-    name: z.literal('perf'),
-    props: z.object({ path, navigationMs: ms, domReadyMs: ms, lcpMs: ms.optional() }).strict(),
-  }),
-  z.object({
-    name: z.literal('error'),
-    props: z.object({ path, message: text(200), source: text(200).optional(), line: z.number().int().min(0).max(1_000_000).optional() }).strict(),
   }),
   z.object({
     name: z.literal('signin_panel'),
@@ -54,6 +65,36 @@ export const ingestBody = z
     events: z.array(z.discriminatedUnion('name', [...clientEvents])).min(1).max(25),
   })
   .strict()
+
+// People who did not sign in. Fewer details than the others: no time zone, no account, and the visit starts again at every page load.
+export const anonymousEvents = [
+  z.object({
+    name: z.literal('visit_start'),
+    props: z
+      .object({
+        language: z.enum(['en', 'fr']),
+        device: z.enum(['mobile', 'tablet', 'desktop']),
+        os: text(30),
+        browser: text(40),
+        screen: z.string().regex(/^\d{3,5}x\d{3,5}$/),
+        referrer: text(100).optional(),
+      })
+      .strict(),
+  }),
+  ...behaviour,
+  // Opening the panel is the only step before signing in that an anonymous visit can show
+  z.object({ name: z.literal('signin_panel'), props: z.object({ action: z.literal('opened') }).strict() }),
+] as const
+
+export const anonymousBody = z
+  .object({
+    visitId: z.string().uuid(),
+    events: z.array(z.discriminatedUnion('name', [...anonymousEvents])).min(1).max(25),
+  })
+  .strict()
+
+export type AnonymousBody = z.infer<typeof anonymousBody>
+export type AnonymousEvent = AnonymousBody['events'][number]
 
 export type IngestBody = z.infer<typeof ingestBody>
 export type ClientEvent = IngestBody['events'][number]
