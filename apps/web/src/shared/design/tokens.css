@@ -3,7 +3,7 @@
   --bg: #f6f8fa; --card: #fff; --line: #d1d9e0; --muted: #59636e;
   --link: #0969da; --bar: #57769e; --bar-active: #2f4668;
   --btn: #eaeef2;
-  --primary: #238636; --primary-text: #fff; --success: #1a7f37;
+  --primary: #238636; --primary-text: #fff; --success: #1a7f37; --danger: #cf222e;
   /* Two series side by side, such as in a comparison */
   --a: var(--bar); --b: #8b6fb3;
 }
@@ -11,7 +11,7 @@
   :root {
     --bg: #010409; --card: #0d1117; --line: #30363d; --muted: #8b949e;
     --link: #4493f8; --bar: #4c6b93; --bar-active: #2b405e;
-    --btn: #21262d; --success: #3fb950;
+    --btn: #21262d; --success: #3fb950; --danger: #f85149;
   }
 }
 body {

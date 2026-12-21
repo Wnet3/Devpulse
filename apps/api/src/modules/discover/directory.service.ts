@@ -8,6 +8,7 @@ import { DirectoryRepository } from './directory.repository'
 import type { DirectoryEntry } from './directory.repository'
 import type { ProfileView } from './profile'
 import { ProfilesRepository } from './profiles.repository'
+import { TelemetryService } from '../telemetry'
 
 // The directory ranks at most this many matching profiles: enough for now, and the cost stays bounded.
 // Beyond it (and at a real size) the ranking moves into the database or the Python engine.
@@ -51,6 +52,7 @@ export class DirectoryService {
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(ProfilesRepository) private readonly profiles: ProfilesRepository,
     @Inject(DirectoryRepository) private readonly directory: DirectoryRepository,
+    @Inject(TelemetryService) private readonly telemetry: TelemetryService,
   ) {}
 
   // Anyone can browse. A signed-in person who has joined also gets scores, and the list is ordered by them.
@@ -62,6 +64,13 @@ export class DirectoryService {
     const ranked: Ranked[] = entries
       .map((entry) => ({ entry, compatibility: me ? compatibility(me, toPerson(entry.profile)) : null }))
       .sort(byRank)
+
+    // Every search is measured, with the filters used and how many profiles matched: this shows what people look for and do not find
+    const { page, limit: _limit, ...filters } = query
+    this.telemetry.record(
+      { name: 'search', props: { filters: Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined)), page, results: ranked.length, empty: ranked.length === 0, ranked: me !== null } },
+      viewer?.id ?? null,
+    )
 
     const start = (query.page - 1) * query.limit
     const profiles = ranked.slice(start, start + query.limit).map(({ entry, compatibility: match }) => {

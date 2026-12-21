@@ -1,7 +1,9 @@
 import type { ComponentType } from 'react'
 import { Compare } from './modules/compare'
+import { Discover, apiEnabled } from './modules/discover'
+import { Privacy, Terms } from './modules/legal'
 import { paths } from './shared/router'
-import { CompareIcon, HomeIcon } from './layout/icons'
+import { CompareIcon, DiscoverIcon, HomeIcon } from './layout/icons'
 import Home from './pages/Home'
 import Profile from './pages/Profile'
 import type { Label } from './shared/i18n'
@@ -19,6 +21,14 @@ type Route = {
 export const routes: Route[] = [
   { match: /^\/$/, Page: Home, menu: { path: paths.home, label: { en: 'Home', fr: 'Accueil' }, Icon: HomeIcon } },
   { match: /^\/compare\/?$/, Page: Compare, menu: { path: paths.compare, label: { en: 'Compare', fr: 'Comparer' }, Icon: CompareIcon } },
+  // In the menu only when the site knows the address of the API
+  {
+    match: /^\/discover\/?$/,
+    Page: Discover,
+    menu: apiEnabled ? { path: paths.discover, label: { en: 'Discover', fr: 'Découvrir' }, Icon: DiscoverIcon } : undefined,
+  },
+  { match: /^\/terms\/?$/, Page: Terms },
+  { match: /^\/privacy\/?$/, Page: Privacy },
   // Changing tab must not reload the profile
   { match: /^\/u\/([^/]+)(?:\/([^/]+))?\/?$/, Page: Profile, keepFor: ([login]) => `profile:${login}` },
 ]

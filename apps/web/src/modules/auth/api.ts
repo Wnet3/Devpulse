@@ -43,3 +43,11 @@ export async function signOut() {
   const supabase = await load()
   await supabase.auth.signOut()
 }
+
+// The access token to send to our own API, or null when signed out. The library renews it when it is about to expire.
+export async function getAccessToken(): Promise<string | null> {
+  if (!authEnabled) return null
+  const supabase = await load()
+  const { data } = await supabase.auth.getSession()
+  return data.session?.access_token ?? null
+}

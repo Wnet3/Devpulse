@@ -10,3 +10,12 @@
 .account-name { padding: 6px 10px; font-size: 14px; font-weight: 600; word-break: break-all; }
 .account-out { width: 100%; padding: 8px 10px; border-radius: 8px; text-align: left; font-size: 14px; color: var(--muted); }
 .account-out:hover { background: var(--btn); }
+
+/* Sign-in: what we receive, the terms, the button */
+.signin-popover { inset: 56px 16px auto auto; margin: 0; width: min(340px, calc(100vw - 32px)); padding: 16px; color: inherit; }
+.signin { display: grid; gap: 12px; }
+.signin-summary { font-size: 14px; line-height: 20px; }
+.signin-check { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 20px; }
+.signin-check input { flex: none; width: 16px; height: 16px; margin-top: 2px; accent-color: var(--primary); }
+.signin-button { justify-self: start; padding: 8px 20px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+.signin-button:disabled { opacity: 0.5; }

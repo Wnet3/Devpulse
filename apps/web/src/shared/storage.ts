@@ -14,3 +14,11 @@ export function writeStored(key: string, value: string) {
     // nothing to do
   }
 }
+
+export function removeStored(key: string) {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    // nothing to do
+  }
+}

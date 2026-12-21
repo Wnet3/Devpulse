@@ -8,7 +8,8 @@
     "start": "node dist/main.cjs",
     "test": "vitest run",
     "migrate": "tsx --env-file=.env src/database/migrate.ts",
-    "github:check": "tsx --env-file=.env src/github/check.ts"
+    "github:check": "tsx --env-file=.env src/github/check.ts",
+    "telemetry:report": "tsx --env-file=.env src/modules/telemetry/report.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.0",
