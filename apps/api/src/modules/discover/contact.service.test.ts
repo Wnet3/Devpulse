@@ -4,11 +4,14 @@ import type { DatabaseService } from '../../database'
 import { dailyContactLimit } from './contact-policy'
 import { ContactService } from './contact.service'
 import type { ContactsRepository } from './contacts.repository'
+import type { TelemetryService } from '../telemetry'
 
 // A small memory version of the repository: the same rules as the SQL, without a database
 function setup(profiles: Record<string, string>, clicks: [string, string][] = []) {
   const done = new Set(clicks.map(([from, to]) => `${from}>${to}`))
   const log: string[] = []
+  const events: { name: string; props: unknown; userId: string | null }[] = []
+  const telemetry = { record: (event: { name: string; props: unknown }, userId: string | null = null) => void events.push({ ...event, userId }) } as unknown as TelemetryService
   const contacts = {
     findTarget: async (_db: unknown, login: string) => {
       const found = Object.entries(profiles).find(([, name]) => name.toLowerCase() === login.toLowerCase())
@@ -21,7 +24,7 @@ function setup(profiles: Record<string, string>, clicks: [string, string][] = []
     record: async (_db: unknown, from: string, to: string) => void done.add(`${from}>${to}`),
   } as unknown as ContactsRepository
   const database = { transaction: async (run: (db: unknown) => unknown) => run({}) } as unknown as DatabaseService
-  return { service: new ContactService(database, contacts), log, done }
+  return { service: new ContactService(database, contacts, telemetry), log, done, events }
 }
 
 const me = { id: 'me' }
@@ -90,4 +93,24 @@ test('the person is locked before anything is counted', async () => {
   const { service, log } = setup({ bob: 'Bob' })
   await service.contact(me, 'Bob')
   expect(log).toEqual(['lock', 'purge'])
+})
+
+test('each contact is measured, and so is a refusal because of the limit', async () => {
+  const { service, events } = setup({ bob: 'Bob' })
+  await service.contact(me, 'Bob')
+  await service.contact(me, 'Bob')
+  expect(events).toEqual([
+    { name: 'contact_click', props: { remaining: dailyContactLimit - 1, repeat: false }, userId: 'me' },
+    { name: 'contact_click', props: { remaining: dailyContactLimit - 1, repeat: true }, userId: 'me' },
+  ])
+
+  const people: Record<string, string> = { target: 'Target' }
+  const clicks: [string, string][] = []
+  for (let i = 0; i < dailyContactLimit; i++) {
+    people[`p${i}`] = `P${i}`
+    clicks.push(['me', `p${i}`])
+  }
+  const full = setup(people, clicks)
+  await full.service.contact(me, 'Target').catch(() => undefined)
+  expect(full.events).toEqual([{ name: 'contact_limit', props: {}, userId: 'me' }])
 })

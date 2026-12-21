@@ -8,6 +8,7 @@ import { DiscoverService, TERMS_VERSION } from './discover.service'
 import type { ProfileView } from './profile'
 import type { ProfilesRepository } from './profiles.repository'
 import type { SnapshotsRepository } from './snapshots.repository'
+import type { TelemetryService } from '../telemetry'
 
 const user = { id: 'user-1' }
 const input = {
@@ -71,7 +72,9 @@ function setup(options: Options = {}) {
       return snapshot
     },
   } as unknown as GithubClient
-  return { service: new DiscoverService(database, profiles, identities, snapshots, github), calls }
+  const events: { name: string; props: unknown; userId: string | null }[] = []
+  const telemetry = { record: (event: { name: string; props: unknown }, userId: string | null = null) => void events.push({ ...event, userId }) } as unknown as TelemetryService
+  return { service: new DiscoverService(database, profiles, identities, snapshots, github, telemetry), calls, events }
 }
 
 test('joining needs the terms to be accepted', async () => {
@@ -125,4 +128,13 @@ test('leaving removes the profile', async () => {
   const { service, calls } = setup()
   await service.leave(user)
   expect(calls).toEqual(['remove:user-1'])
+})
+
+test('saving a profile is measured, and a GitHub failure too', async () => {
+  const { service, events } = setup({ github: 'fail' })
+  await service.save(user, { ...input, acceptTerms: true })
+  expect(events).toEqual([
+    { name: 'profile_saved', props: { joined: true }, userId: 'user-1' },
+    { name: 'github_error', props: { kind: 'rate_limited' }, userId: 'user-1' },
+  ])
 })

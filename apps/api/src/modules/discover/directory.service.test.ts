@@ -5,6 +5,7 @@ import type { DirectoryRepository, DirectoryEntry } from './directory.repository
 import { DirectoryService, candidateCap, toPerson } from './directory.service'
 import type { ProfileView } from './profile'
 import type { ProfilesRepository } from './profiles.repository'
+import type { TelemetryService } from '../telemetry'
 
 const profile = (login: string, extra: Partial<ProfileView> = {}): ProfileView => ({
   githubLogin: login,
@@ -27,6 +28,8 @@ const entry = (login: string, day: number, extra: Partial<ProfileView> = {}): Di
 const query = (extra: Partial<DirectoryQuery> = {}): DirectoryQuery => ({ page: 1, limit: 20, ...extra })
 
 function setup(entries: DirectoryEntry[], mine: ProfileView | null = null) {
+  const events: { name: string; props: unknown; userId: string | null }[] = []
+  const telemetry = { record: (event: { name: string; props: unknown }, userId: string | null = null) => void events.push({ ...event, userId }) } as unknown as TelemetryService
   const seen: { exclude: string | null | undefined; cap: number | undefined } = { exclude: undefined, cap: undefined }
   const service = new DirectoryService(
     {} as DatabaseService,
@@ -38,8 +41,9 @@ function setup(entries: DirectoryEntry[], mine: ProfileView | null = null) {
         return entries
       },
     } as unknown as DirectoryRepository,
+    telemetry,
   )
-  return { service, seen }
+  return { service, seen, events }
 }
 
 test('a visitor gets the newest profiles first, without scores, and without the visible flag', async () => {
@@ -93,4 +97,18 @@ test('the languages of the GitHub snapshot feed the score', () => {
   const github = { publicRepos: 1, languages: [{ name: 'Go', repos: 1 }], pinned: [], syncedAt: '2026-12-20T00:00:00.000Z' }
   expect(toPerson(profile('a', { github })).languages).toEqual(['Go'])
   expect(toPerson(profile('b')).languages).toEqual([])
+})
+
+test('every search is measured with its filters and how many profiles matched', async () => {
+  const { service, events } = setup([entry('a', 1), entry('b', 2)])
+  await service.list({ id: 'user-1' }, query({ seeking: ['mentor'], languages: ['go'] }))
+  expect(events).toEqual([
+    { name: 'search', props: { filters: { seeking: ['mentor'], languages: ['go'] }, page: 1, results: 2, empty: false, ranked: false }, userId: 'user-1' },
+  ])
+})
+
+test('a search without any result is marked empty, for a visitor too', async () => {
+  const { service, events } = setup([])
+  await service.list(undefined, query({ topics: ['rust'] }))
+  expect(events[0]).toEqual({ name: 'search', props: { filters: { topics: ['rust'] }, page: 1, results: 0, empty: true, ranked: false }, userId: null })
 })

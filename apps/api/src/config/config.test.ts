@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { loadConfig, loadDatabaseConfig } from './index'
+import { loadConfig, loadDatabaseConfig, parseOrigins } from './index'
 
 const url = 'postgresql://user:secret-password@host:5432/postgres'
 const supabaseUrl = 'https://project.supabase.co'
@@ -11,13 +11,14 @@ test('uses port 3000 and verified SSL by default', () => {
     port: 3000,
     supabaseUrl,
     githubToken,
+    corsOrigins: [],
     database: { url, ssl: 'verify', caFile: undefined },
   })
 })
 
 test('reads the environment', () => {
   const config = loadConfig({ ...base, PORT: '8080', DATABASE_SSL: 'no-verify', DATABASE_CA_FILE: '/tmp/ca.crt' })
-  expect(config).toEqual({ port: 8080, supabaseUrl, githubToken, database: { url, ssl: 'no-verify', caFile: '/tmp/ca.crt' } })
+  expect(config).toEqual({ port: 8080, supabaseUrl, githubToken, corsOrigins: [], database: { url, ssl: 'no-verify', caFile: '/tmp/ca.crt' } })
 })
 
 test('refuses an invalid PORT', () => {
@@ -61,5 +62,21 @@ test('errors never print secrets', () => {
     loadConfig({ ...base, GITHUB_TOKEN: 'secret token' })
   } catch (error) {
     expect(String(error).includes('secret token')).toEqual(false)
+  }
+})
+
+test('no website is allowed by default', () => {
+  expect(parseOrigins(undefined)).toEqual([])
+  expect(parseOrigins('')).toEqual([])
+})
+
+test('origins are separated by commas, cleaned and not repeated', () => {
+  expect(parseOrigins(' https://a.example/ , http://localhost:5173,https://a.example')).toEqual(['https://a.example', 'http://localhost:5173'])
+  expect(loadConfig({ ...base, CORS_ORIGINS: 'https://a.example' }).corsOrigins).toEqual(['https://a.example'])
+})
+
+test('refuses a wildcard, a path or something that is not an origin', () => {
+  for (const bad of ['*', 'https://*.example', 'https://a.example/app', 'a.example', 'ftp://a.example']) {
+    expect(() => parseOrigins(bad)).toThrow('CORS_ORIGINS')
   }
 })

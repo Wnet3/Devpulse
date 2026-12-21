@@ -1,0 +1,42 @@
+/* Discover: the profile form. Same look as the rest of the site, colors from shared/design. */
+.discover { max-width: 640px; padding-top: 24px; }
+.dc-title { margin-bottom: 16px; font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
+
+.dc-form { display: grid; gap: 20px; padding: 16px; }
+.dc-group { display: grid; gap: 8px; min-width: 0; border: 0; padding: 0; margin: 0; }
+.dc-group legend, .dc-label { display: flex; justify-content: space-between; gap: 8px; padding: 0; font-size: 14px; font-weight: 600; }
+.dc-count { font-size: 12px; font-weight: 400; }
+
+.dc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.dc-chip, .dc-tag {
+  padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px;
+  background: transparent; font-size: 14px; line-height: 20px;
+}
+.dc-chip[aria-pressed='true'] {
+  border-color: var(--link); color: var(--link);
+  background: color-mix(in srgb, var(--link) 12%, transparent);
+}
+.dc-tag { padding: 0 10px; font-size: 12px; color: var(--muted); }
+
+.dc-field {
+  width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: inherit; font: inherit; font-size: 16px; outline: none;
+}
+.dc-field:focus { border-color: var(--link); }
+textarea.dc-field { resize: vertical; }
+.dc-row { display: flex; gap: 8px; }
+.dc-row .dc-field { flex: 1; }
+
+.dc-check { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 20px; }
+.dc-check input { flex: none; width: 16px; height: 16px; margin-top: 2px; accent-color: var(--primary); }
+
+.dc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.dc-button { padding: 8px 20px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+.dc-button:disabled { opacity: 0.6; }
+.dc-small { padding: 6px 14px; border-radius: 8px; font-size: 14px; }
+.dc-error { font-size: 13px; color: var(--danger); }
+.dc-danger { background: var(--danger); color: var(--primary-text); }
+
+.dc-github { margin-top: 16px; padding: 16px; }
+.dc-github ul { display: grid; gap: 2px; }
+.dc-leave { display: grid; justify-items: start; gap: 10px; margin-top: 20px; }

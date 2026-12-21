@@ -3,6 +3,9 @@ import { useSyncExternalStore } from 'react'
 export const paths = {
   home: '/',
   compare: '/compare',
+  discover: '/discover',
+  terms: '/terms',
+  privacy: '/privacy',
   profile: (login: string, tab = '') => `/u/${encodeURIComponent(login)}${tab && `/${tab}`}`,
   comparison: (a: string, b: string) =>
     `/compare?user=${encodeURIComponent(a)}&vs=${encodeURIComponent(b)}`,

@@ -1,5 +1,7 @@
 import { useI18n } from '../../shared/i18n'
-import { authEnabled, signInWithGitHub, signOut } from './api'
+import { track } from '../telemetry'
+import { authEnabled, signOut } from './api'
+import SignInPanel from './SignInPanel'
 import { text } from './text'
 import { useAccount } from './useAccount'
 import './auth.css'
@@ -13,9 +15,19 @@ export default function AuthButton() {
 
   if (!account) {
     return (
-      <button className="square" onClick={signInWithGitHub}>
-        {t.signIn}
-      </button>
+      <>
+        <button className="square" popoverTarget="signin-menu">
+          {t.signIn}
+        </button>
+        <div
+          id="signin-menu"
+          popover="auto"
+          className="card signin-popover"
+          onToggle={(event) => event.currentTarget.matches(':popover-open') && track({ name: 'signin_panel', props: { action: 'opened' } })}
+        >
+          <SignInPanel />
+        </div>
+      </>
     )
   }
 

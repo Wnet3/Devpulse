@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
 import Header from './layout/Header'
 import Sidebar from './layout/Sidebar'
 import { useSidebar } from './layout/useSidebar'
+import { trackPage } from './modules/telemetry'
 import { resolve } from './routes'
 import { useLocation } from './shared/router'
 import './layout/layout.css'
@@ -9,6 +11,9 @@ export default function App() {
   const { path, id } = useLocation()
   const { route, params } = resolve(path)
   const sidebar = useSidebar()
+
+  // Counts the page shown, when the person agreed to it
+  useEffect(() => trackPage(path), [path])
 
   return (
     <>

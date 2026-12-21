@@ -34,6 +34,11 @@ src/
 - Tables are created by numbered SQL files in `migrations/` (`0002_something.sql`), applied once and in order by `npm run migrate`. Never edit a migration that was applied: add a new one
 - `GET /health` says the server is alive; `GET /health/ready` also checks the database (503 when it is down)
 
+## Browsers (CORS)
+
+- A browser lets a website call the API only if the API agrees. `CORS_ORIGINS` lists the allowed websites (origins only, separated by commas, for example `http://localhost:5173`). It is empty by default: no website is allowed
+- Only `Authorization` and `Content-Type` headers and the methods GET, POST, PUT and DELETE are allowed
+
 ## Sign-in
 
 - The website signs users in with Supabase (GitHub). It sends the access token to the API as `Authorization: Bearer <token>`
@@ -77,6 +82,16 @@ src/
 - It needs `GITHUB_TOKEN` in `.env`: a token that reads public data only (no permission, no scope), created for DevPulse alone. Never put it in the chat, in code or in git
 - Check the real call with your token: `npm run github:check -- <login>` prints the snapshot (never the token)
 
+## Usage data (telemetry)
+
+- The website reports how it is used (pages, loading time, errors, the steps of the join form, device, browser, language) to `POST /telemetry`, only for people who ticked the consent box. The API adds a few events itself: searches, contacts, profile saves, GitHub failures
+- A visitor is a random identifier made in the browser. No IP address is stored: the country comes from the header the hosting network adds (`x-vercel-ip-country` or `cf-ipcountry`). The raw user agent is not stored, only its families (device, system, browser)
+- `src/modules/telemetry/events.ts` is the whitelist: an event or a property that is not listed there is refused, so nothing else can slip in. Add an event there, with a test, before sending it from the website
+- Tables are `private.visitors` and `private.events` (migration `0006`). They are never read by the public API
+- Limits: 120 events per minute per visitor, 3000 per minute for the whole server (429 beyond). Measuring never breaks a request: if the database refuses an event, a warning is logged and the request goes on
+- Nothing is deleted by a timer. When an account is deleted, its rows are unlinked from it (`on delete set null`)
+- Read it with `npm run telemetry:report` (or `-- 30` for the last 30 days): visitors, devices, countries, funnel of the join form, searches without result, loading times, errors, contacts
+
 ## Commands
 
 From the repository root:
@@ -84,6 +99,7 @@ From the repository root:
 ```
 npm run migrate        # applies the database migrations
 npm run github:check -- <login>   # tries the GitHub call with your token
+npm run telemetry:report [-- <days>]   # what the usage data says (read only)
 npm run dev:api        # starts on http://localhost:3000
 npm test               # all tests (the commands of this list are checked by src/scripts.test.ts)
 npm run build          # type check + bundle to apps/api/dist/main.cjs
