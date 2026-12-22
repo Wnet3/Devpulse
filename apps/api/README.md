@@ -122,5 +122,7 @@ Settings of that project:
 
 Then give the website project `VITE_API_URL` (the address of the API) and deploy it again.
 
+Vercel compiles each file with `tsconfig.json`, so it must say `commonjs`, the format of this package. The tests use what only ES modules have (`import.meta`): they are checked with `tsconfig.test.json`.
+
 What changes with functions: the request limits of the measurement and any cache live in one instance, not in the whole service. The daily contact limit is counted in the database, so it is not affected.
 
