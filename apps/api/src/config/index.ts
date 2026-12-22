@@ -1,5 +1,6 @@
 export type SslMode = 'verify' | 'no-verify' | 'off'
-export type DatabaseConfig = { url: string; ssl: SslMode; caFile?: string }
+// ca: the certificate itself, for hosts where a setting is easier than a file
+export type DatabaseConfig = { url: string; ssl: SslMode; ca?: string; caFile?: string }
 export type Config = { port: number; supabaseUrl: string; githubToken: string; corsOrigins: string[]; database: DatabaseConfig }
 
 const sslModes: SslMode[] = ['verify', 'no-verify', 'off']
@@ -14,7 +15,10 @@ export function loadDatabaseConfig(env: Env): DatabaseConfig {
   const ssl = (env.DATABASE_SSL || 'verify') as SslMode
   if (!sslModes.includes(ssl)) throw new Error(`Invalid DATABASE_SSL (use ${sslModes.join(', ')})`)
 
-  return { url, ssl, caFile: env.DATABASE_CA_FILE || undefined }
+  // Some settings screens keep line breaks as the two characters \n
+  const ca = env.DATABASE_CA?.replace(/\\n/g, '\n').trim() || undefined
+
+  return { url, ssl, ca, caFile: env.DATABASE_CA_FILE || undefined }
 }
 
 // The websites allowed to call the API from a browser: "https://a.example,http://localhost:5173".

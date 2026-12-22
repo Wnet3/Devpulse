@@ -67,7 +67,7 @@ export class DirectoryService {
 
     // Every search is measured, with the filters used and how many profiles matched: this shows what people look for and do not find
     const { page, limit: _limit, ...filters } = query
-    this.telemetry.record(
+    await this.telemetry.record(
       { name: 'search', props: { filters: Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined)), page, results: ranked.length, empty: ranked.length === 0, ranked: me !== null } },
       viewer?.id ?? null,
     )

@@ -108,3 +108,19 @@ npm run build          # type check + bundle to apps/api/dist/main.cjs
 ```
 
 Check it works: `curl http://localhost:3000/health` answers `{"status":"ok"}`.
+
+## Hosting on Vercel
+
+A second Vercel project, with `apps/api` as its root directory. Vercel finds `src/main.ts` and runs the server as one function, in Dublin (`vercel.json`), next to the database.
+
+Settings of that project:
+
+- `SUPABASE_URL`, `GITHUB_TOKEN` (read-only, no scope)
+- `DATABASE_URL`: the **Transaction pooler** of Supabase (port 6543), made for functions. Migrations still run from your machine, with the Session pooler (port 5432): they hold a lock for the whole session
+- `DATABASE_CA`: the content of the Supabase certificate (Database settings, SSL), so that the server is checked
+- `CORS_ORIGINS`: the address of the website
+
+Then give the website project `VITE_API_URL` (the address of the API) and deploy it again.
+
+What changes with functions: the request limits of the measurement and any cache live in one instance, not in the whole service. The daily contact limit is counted in the database, so it is not affected.
+
