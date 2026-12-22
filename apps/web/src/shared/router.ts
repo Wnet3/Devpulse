@@ -4,6 +4,7 @@ export const paths = {
   home: '/',
   compare: '/compare',
   discover: '/discover',
+  discoverProfile: '/discover/profile',
   terms: '/terms',
   privacy: '/privacy',
   profile: (login: string, tab = '') => `/u/${encodeURIComponent(login)}${tab && `/${tab}`}`,

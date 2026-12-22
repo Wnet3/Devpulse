@@ -23,7 +23,7 @@ export const routes: Route[] = [
   { match: /^\/compare\/?$/, Page: Compare, menu: { path: paths.compare, label: { en: 'Compare', fr: 'Comparer' }, Icon: CompareIcon } },
   // In the menu only when the site knows the address of the API
   {
-    match: /^\/discover\/?$/,
+    match: /^\/discover(?:\/(profile))?\/?$/,
     Page: Discover,
     menu: apiEnabled ? { path: paths.discover, label: { en: 'Discover', fr: 'Découvrir' }, Icon: DiscoverIcon } : undefined,
   },

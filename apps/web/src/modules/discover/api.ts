@@ -48,10 +48,13 @@ export type ProfileBody = {
 // status 0: the server could not be reached
 export class ApiError extends Error {
   status: number
+  // What the server said about it, when it said something readable
+  details: Record<string, unknown> | null
 
-  constructor(status: number) {
+  constructor(status: number, details: Record<string, unknown> | null = null) {
     super(`API ${status}`)
     this.status = status
+    this.details = details
   }
 }
 
@@ -69,7 +72,7 @@ async function call<T>(path: string, token: string | null, init: { method?: stri
   } catch {
     throw new ApiError(0)
   }
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) throw new ApiError(response.status, await response.json().catch(() => null))
   return response.status === 204 ? (undefined as T) : response.json()
 }
 
@@ -84,3 +87,20 @@ export async function saveMine(token: string, body: ProfileBody): Promise<Profil
 }
 
 export const leaveDirectory = (token: string) => call<void>('/discover/me', token, { method: 'DELETE' })
+
+export type Reason =
+  | { kind: 'goals'; pairs: { you: string; them: string }[] }
+  | { kind: 'languages' | 'topics'; names: string[] }
+  | { kind: 'availability' | 'level'; value: string }
+
+// What someone is asking for, as shown in the directory
+export type Card = Omit<Profile, 'visible'> & { compatibility: { score: number; reasons: Reason[] } | null }
+
+// ranked: the list is ordered for you, which needs a signed-in person with a published request
+export type DirectoryPage = { profiles: Card[]; page: number; hasMore: boolean; ranked: boolean }
+
+export const fetchDirectory = (query: string, token: string | null) =>
+  call<DirectoryPage>(`/discover/profiles?${query}`, token)
+
+export const contactPerson = (token: string, login: string) =>
+  call<{ url: string; remaining: number }>(`/discover/contacts/${encodeURIComponent(login)}`, token, { method: 'POST' })
