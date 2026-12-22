@@ -55,10 +55,13 @@ export class TelemetryService {
     })
   }
 
-  // What the API sees by itself. It never fails and never makes the request wait: losing a measure is better than an error.
-  record(event: ServerEvent, userId: string | null = null): void {
-    this.repository
-      .insertEvents(this.database, [{ name: event.name, visitorId: null, userId, props: event.props }])
-      .catch(() => this.logger.warn(`Event ${event.name} not recorded`))
+  // What the API sees by itself. It never fails: losing a measure is better than an error.
+  // Callers wait for it: a serverless host may pause the function as soon as the answer is sent.
+  async record(event: ServerEvent, userId: string | null = null): Promise<void> {
+    try {
+      await this.repository.insertEvents(this.database, [{ name: event.name, visitorId: null, userId, props: event.props }])
+    } catch {
+      this.logger.warn(`Event ${event.name} not recorded`)
+    }
   }
 }

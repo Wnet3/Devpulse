@@ -21,7 +21,8 @@ export class ContactService {
     if (!githubLogin.test(login)) throw new NotFoundException()
 
     let repeat = false
-    const result = await this.database.transaction(async (db) => {
+    let limited = false
+    const attempt = this.database.transaction(async (db) => {
       const target = await this.contacts.findTarget(db, login)
       if (!target) throw new NotFoundException()
       if (target.userId === user.id) throw new BadRequestException('You cannot contact yourself')
@@ -32,7 +33,7 @@ export class ContactService {
       repeat = await this.contacts.alreadyToday(db, user.id, target.userId)
       if (!repeat) {
         if ((await this.contacts.countToday(db, user.id)) >= dailyContactLimit) {
-          this.telemetry.record({ name: 'contact_limit', props: {} }, user.id)
+          limited = true
           throw new HttpException(
             { message: 'Daily contact limit reached', limit: dailyContactLimit, resetsAt: nextReset(now).toISOString() },
             HttpStatus.TOO_MANY_REQUESTS,
@@ -44,7 +45,12 @@ export class ContactService {
       const used = await this.contacts.countToday(db, user.id)
       return { url: profileUrl(target.githubLogin), remaining: dailyContactLimit - used }
     })
-    this.telemetry.record({ name: 'contact_click', props: { remaining: result.remaining, repeat } }, user.id)
+    // Measured once the transaction is over, so that it never holds a connection while asking for another
+    const result = await attempt.catch(async (error) => {
+      if (limited) await this.telemetry.record({ name: 'contact_limit', props: {} }, user.id)
+      throw error
+    })
+    await this.telemetry.record({ name: 'contact_click', props: { remaining: result.remaining, repeat } }, user.id)
     return result
   }
 }

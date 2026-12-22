@@ -80,3 +80,8 @@ test('refuses a wildcard, a path or something that is not an origin', () => {
     expect(() => parseOrigins(bad)).toThrow('CORS_ORIGINS')
   }
 })
+
+test('the database certificate can be given as a setting, with escaped line breaks', () => {
+  const config = loadDatabaseConfig({ DATABASE_URL: 'postgresql://u:p@h/db', DATABASE_CA: 'BEGIN\\nabc\\nEND\\n' })
+  expect(config.ca).toEqual('BEGIN\nabc\nEND')
+})

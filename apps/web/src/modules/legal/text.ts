@@ -63,7 +63,7 @@ export const text = defineText(
           'Anyone can see your profile as listed in the terms, as long as it is visible. Nobody else sees your e-mail, the acceptance proof, the contact records or the usage data.',
         ]),
         section('Where it is stored', [
-          'The database and the sign-in service are provided by Supabase, in Europe (Ireland). The website is served by Vercel. Sign-in goes through GitHub. The API, which connects them, runs at a cloud hosting provider.',
+          'The database and the sign-in service are provided by Supabase, in Europe (Ireland). The website is served by Vercel. Sign-in goes through GitHub. The API, which connects them, also runs on Vercel, in Ireland.',
         ]),
         section('How long we keep it', [
           'Until you delete your profile. Leaving the directory deletes your profile, your GitHub details and the contact records that point to you. Your sign-in account, your own contact records and the acceptance proof are kept until you ask for your account to be deleted. The usage data has no fixed end date. When it is tied to a random identifier and your account is deleted, it is unlinked from it; anonymous visits were never linked to anyone.',
@@ -128,7 +128,7 @@ export const text = defineText(
           'Tout le monde peut voir ton profil tel que décrit dans les conditions, tant qu’il est visible. Personne d’autre ne voit ton e-mail, la preuve d’acceptation, les enregistrements de contact ni les données d’usage.',
         ]),
         section('Où c’est stocké', [
-          'La base de données et le service de connexion sont fournis par Supabase, en Europe (Irlande). Le site est servi par Vercel. La connexion passe par GitHub. L’API, qui les relie, tourne chez un hébergeur cloud.',
+          'La base de données et le service de connexion sont fournis par Supabase, en Europe (Irlande). Le site est servi par Vercel. La connexion passe par GitHub. L’API, qui les relie, tourne aussi chez Vercel, en Irlande.',
         ]),
         section('Combien de temps', [
           'Jusqu’à ce que tu supprimes ton profil. Quitter l’annuaire supprime ton profil, tes informations GitHub et les enregistrements de contact qui te concernent. Ton compte de connexion, tes propres enregistrements de contact et la preuve d’acceptation sont conservés jusqu’à ce que tu demandes la suppression de ton compte. Les données d’usage n’ont pas de date de fin fixe. Quand elles sont liées à un identifiant aléatoire et que ton compte est supprimé, elles en sont détachées ; les visites anonymes n’ont jamais été liées à personne.',

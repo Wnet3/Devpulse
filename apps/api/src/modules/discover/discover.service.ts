@@ -44,7 +44,7 @@ export class DiscoverService {
       return profile
     })
 
-    this.telemetry.record({ name: 'profile_saved', props: { joined: !existing } }, user.id)
+    await this.telemetry.record({ name: 'profile_saved', props: { joined: !existing } }, user.id)
 
     // Saving never waits for GitHub to succeed: no snapshot is better than no profile
     if (await this.refreshSnapshot(user.id, identity.login)) return (await this.profiles.findByUser(this.database, user.id)) ?? saved
@@ -60,7 +60,7 @@ export class DiscoverService {
     } catch (error) {
       const kind = error instanceof GithubError ? error.kind : 'unexpected'
       this.logger.warn(`GitHub snapshot not saved: ${kind}`)
-      this.telemetry.record({ name: 'github_error', props: { kind } }, userId)
+      await this.telemetry.record({ name: 'github_error', props: { kind } }, userId)
       return false
     }
   }

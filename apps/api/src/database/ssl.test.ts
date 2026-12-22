@@ -7,4 +7,5 @@ test('SSL modes', () => {
   expect(sslOptions({ ...base, ssl: 'off' })).toEqual(false)
   expect(sslOptions({ ...base, ssl: 'no-verify' })).toEqual({ rejectUnauthorized: false })
   expect(sslOptions({ ...base, ssl: 'verify' })).toEqual(true)
+  expect(sslOptions({ ...base, ssl: 'verify', ca: 'CERT' })).toEqual({ ca: 'CERT', rejectUnauthorized: true })
 })
