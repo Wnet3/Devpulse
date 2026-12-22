@@ -1,8 +1,14 @@
 # discover
 
-Your Discover profile: join the directory, edit your profile, leave. The directory itself (cards, filters) comes next to it.
+The directory of requests (`/discover`, open to everyone) and your own request (`/discover/profile`): publish, edit, leave.
 
-- `Discover.tsx`: the page (`/discover`). Signed out: the sign-in panel of the `auth` module (what we receive, the terms to accept, then the button). Signed in: loads the options and your profile from the API
+- `Discover.tsx`: chooses between the two pages. Signed out, `/discover/profile` shows the sign-in panel of the `auth` module
+- `Directory.tsx`: the list, the filters, and your request beside it on a wide screen
+- `FilterBar.tsx`, `filters.ts`: "Who do you want to meet?" asks for the people who answer it (a mentor: people who want to mentor), with the same pairs as the score
+- `useDirectory.ts`: loads the pages; starts again when the filters or the account change
+- `PersonCard.tsx`, `reasons.ts`: one request, with the score and its reasons written in the reader's language
+- `ContactButton.tsx`: the server counts the contact and gives the GitHub page to open
+- `MyRequest.tsx`: your request beside the list
 - `JoinForm.tsx`: joining and editing are the same form; joining also asks to agree to show the profile publicly, under the terms (`/terms`, `/privacy`, module `legal`). Signing in has its own acceptance, before anything is collected
 - `GithubPanel.tsx`: the GitHub snapshot the server took (repositories, languages, pinned), read-only
 - `form.ts`: the form logic without any screen: required choices, topic cleaning (same rules as the API), body to send

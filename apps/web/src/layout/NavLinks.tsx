@@ -13,7 +13,8 @@ export default function NavLinks({ path, onSelect }: { path: string; onSelect?: 
         href={menu.path}
         title={menu.label[lang]}
         data-track={`nav-${menu.path.replace(/^\//, '') || 'home'}`}
-        aria-current={path === menu.path ? 'page' : undefined}
+        // A page inside a section keeps its entry marked
+        aria-current={path === menu.path || (menu.path !== '/' && path.startsWith(`${menu.path}/`)) ? 'page' : undefined}
         onClick={onSelect}
       >
         <menu.Icon />

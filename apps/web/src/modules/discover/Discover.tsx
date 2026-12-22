@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../shared/i18n'
+import { paths } from '../../shared/router'
 import { SignInPanel, authEnabled, getAccessToken, useAccount } from '../auth'
 import { apiEnabled, fetchMine, fetchOptions } from './api'
+import Directory from './Directory'
 import type { Options, Profile } from './api'
 import JoinForm from './JoinForm'
 import { text } from './text'
@@ -9,7 +11,7 @@ import './discover.css'
 
 type Loaded = { options: Options; profile: Profile | null }
 
-// Your own profile: join, edit, leave. The directory itself comes next to it.
+// Your own request: publish, edit, leave
 function Mine() {
   const { t, common } = useI18n(text)
   const [data, setData] = useState<Loaded | 'failed' | null>(null)
@@ -59,13 +61,24 @@ function Mine() {
   )
 }
 
-export default function Discover() {
+// /discover is the directory, open to everyone; /discover/profile is your own request
+export default function Discover({ params }: { params: string[] }) {
   const { t } = useI18n(text)
   const account = useAccount()
+  const editing = params[0] === 'profile'
+
+  if (!apiEnabled || !authEnabled) {
+    return (
+      <div className="discover">
+        <h1 className="dc-title">{t.title}</h1>
+        <p className="muted text-sm">{t.notAvailable}</p>
+      </div>
+    )
+  }
+  if (!editing) return <Directory account={account} />
 
   let body
-  if (!apiEnabled || !authEnabled) body = <p className="muted text-sm">{t.notAvailable}</p>
-  else if (account === undefined) body = null
+  if (account === undefined) body = null
   else if (account === null) {
     body = (
       <>
@@ -77,7 +90,8 @@ export default function Discover() {
 
   return (
     <div className="discover">
-      <h1 className="dc-title">{t.title}</h1>
+      <a className="link dc-back" href={paths.discover}>← {t.request.back}</a>
+      <h1 className="dc-title">{t.request.title}</h1>
       {body}
     </div>
   )

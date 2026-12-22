@@ -17,3 +17,7 @@ test('anything else is just "other"', () => {
   expect(pagePath('/u/a/b/c')).toEqual('/other')
   expect(pagePath('/u/a/Not A Tab')).toEqual('/other')
 })
+
+test('the request page of Discover is known', () => {
+  expect(pagePath('/discover/profile/')).toBe('/discover/profile')
+})

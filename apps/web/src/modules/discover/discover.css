@@ -1,10 +1,12 @@
-/* Discover: the profile form. Same look as the rest of the site, colors from shared/design. */
+/* Discover: the directory and the request form. Same look as the rest of the site, colors from shared/design. */
 .discover { max-width: 640px; padding-top: 24px; }
+.dc-back { display: inline-block; margin-bottom: 12px; font-size: 14px; }
 .dc-title { margin-bottom: 16px; font-size: 1.5rem; font-weight: 600; line-height: 1.25; }
 
 .dc-form { display: grid; gap: 20px; padding: 16px; }
 .dc-group { display: grid; gap: 8px; min-width: 0; border: 0; padding: 0; margin: 0; }
 .dc-group legend, .dc-label { display: flex; justify-content: space-between; gap: 8px; padding: 0; font-size: 14px; font-weight: 600; }
+.dc-group legend { margin-bottom: 8px; }
 .dc-count { font-size: 12px; font-weight: 400; }
 
 .dc-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -40,3 +42,50 @@ textarea.dc-field { resize: vertical; }
 .dc-github { margin-top: 16px; padding: 16px; }
 .dc-github ul { display: grid; gap: 2px; }
 .dc-leave { display: grid; justify-items: start; gap: 10px; margin-top: 20px; }
+
+/* The directory: one column; on a wide screen your request stands beside the list */
+.dc-page { padding-top: 8px; }
+.dc-layout { display: grid; gap: 20px; align-items: start; }
+.dc-feed { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.dc-feed .dc-title { margin: 8px 0 4px; }
+.dc-side { display: none; }
+@container (min-width: 720px) {
+  .dc-layout { grid-template-columns: minmax(0, 1fr) 280px; }
+  .dc-side { display: block; position: sticky; top: 16px; margin-top: 56px; }
+}
+@media (min-width: 900px) {
+  .page:has(.dc-page) { max-width: 1040px; }
+}
+
+.dc-avatar {
+  display: block; flex: none; width: 44px; height: 44px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--btn); object-fit: cover;
+}
+.dc-compose { display: flex; align-items: center; gap: 12px; padding: 12px; }
+.dc-compose:hover { border-color: var(--muted); }
+.dc-compose-text { flex: 1; min-width: 0; font-size: 15px; }
+
+.dc-filterbar { display: grid; gap: 10px; padding: 4px 0; }
+.dc-more { color: var(--muted); }
+.dc-more[aria-expanded='true'] { border-color: var(--muted); color: inherit; }
+.dc-filters { display: grid; gap: 16px; padding: 16px; }
+
+.dc-person, .dc-mine { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px; overflow-wrap: anywhere; }
+.dc-head { display: flex; align-items: center; gap: 12px; }
+.dc-who { display: grid; flex: 1; min-width: 0; }
+.dc-login { font-weight: 600; }
+.dc-login:hover { color: var(--link); }
+.dc-score {
+  flex: none; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 45%, transparent);
+}
+.dc-seeking, .dc-text { font-size: 14px; line-height: 20px; }
+.dc-tag-strong { color: inherit; }
+.dc-reasons { display: grid; gap: 2px; padding-left: 10px; border-left: 2px solid var(--line); font-size: 13px; color: var(--muted); }
+.dc-pinned { display: grid; gap: 2px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+.dc-pinned b { color: var(--link); }
+.dc-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.dc-contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-left: auto; }
+.dc-link-button { display: inline-block; justify-self: start; border-radius: 8px; }
+.dc-empty { display: grid; justify-items: center; gap: 10px; padding: 32px 16px; text-align: center; }
+.dc-loadmore { justify-self: center; }

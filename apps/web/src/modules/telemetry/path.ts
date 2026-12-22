@@ -1,4 +1,4 @@
-const known = new Set(['/', '/compare', '/discover', '/terms', '/privacy'])
+const known = new Set(['/', '/compare', '/discover', '/discover/profile', '/terms', '/privacy'])
 
 // The page of the site a location belongs to, never a person: /u/someone/repos becomes /u/:login/repos.
 // Anything unknown is /other, so nothing typed in an address can end up in the data.
